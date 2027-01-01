@@ -1,0 +1,2925 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>맘마노트 - 아기 이유식 메뉴 및 큐브 재고 관리</title>
+  <style>
+    /* =========================================
+       1. 기본 리셋 및 디자인 토큰 (100% 내장 CSS)
+       ========================================= */
+    :root {
+      --bg-cream: #FAF8F5;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #EFECE6;
+      --bg-subtle-hover: #E5E0D7;
+
+      --sage-50: #F1F6F3;
+      --sage-100: #E2ECE6;
+      --sage-200: #CBD9D0;
+      --sage-500: #5D826D;
+      --sage-600: #4B6C59;
+      --sage-700: #3A5545;
+
+      --apricot-50: #FDF0EC;
+      --apricot-200: #F5CFC3;
+      --apricot-500: #E07A5F;
+      --apricot-600: #C86146;
+
+      --amber-50: #FEF3C7;
+      --amber-200: #FDE68A;
+      --amber-600: #D97706;
+      --amber-700: #B45309;
+
+      --text-primary: #2D2A26;
+      --text-secondary: #686259;
+      --text-muted: #968E83;
+
+      --border-light: #EAE5DC;
+      --border-input: #D6DDD8;
+
+      --shadow-sm: 0 1px 3px rgba(45, 42, 38, 0.05);
+      --shadow-md: 0 4px 14px rgba(45, 42, 38, 0.06);
+      --shadow-lg: 0 12px 32px rgba(45, 42, 38, 0.14);
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+      --radius-pill: 9999px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      background-color: var(--bg-cream);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", "맑은 고딕", sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      word-break: keep-all;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 전역 버튼 리셋: 어떤 화면에서도 글자 깨짐/줄바꿈/찌그러짐 방지 */
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      flex-shrink: 0;
+      line-height: 1.2;
+      text-decoration: none;
+      border: none;
+      background: none;
+      color: inherit;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    input, select {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    svg {
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =========================================
+       2. 레이아웃 컨테이너
+       ========================================= */
+    .app-container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px 14px 88px;
+    }
+
+    @media (min-width: 640px) {
+      .app-container {
+        padding: 24px 24px 96px;
+      }
+    }
+
+    /* =========================================
+       3. 상단 헤더 & 메인 탭 바
+       ========================================= */
+    .app-header {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-xl);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+    }
+
+    @media (min-width: 640px) {
+      .app-header {
+        padding: 20px 22px;
+        margin-bottom: 22px;
+      }
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--sage-50);
+      border: 1px solid var(--sage-100);
+      color: var(--sage-500);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .brand-title {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      white-space: nowrap;
+      line-height: 1.2;
+    }
+
+    .today-badge {
+      display: inline-flex;
+      align-items: center;
+      height: 22px;
+      padding: 0 8px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand-subtitle {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 우측 정사각형 CSV 버튼 (48x48) */
+    .csv-square-btn {
+      width: 48px;
+      height: 48px;
+      padding: 0;
+      border-radius: 14px;
+      background: var(--sage-500);
+      color: #FFFFFF;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 10.5px;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(93, 130, 109, 0.25);
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .csv-square-btn:hover {
+      background: var(--sage-600);
+    }
+
+    .csv-square-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* 메인 탭 전환 바 (2열 균등) */
+    .main-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 5px;
+      background: var(--bg-subtle);
+      border-radius: 14px;
+    }
+
+    .main-tab-btn {
+      width: 100%;
+      height: 42px;
+      padding: 0 12px;
+      border-radius: 10px;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .main-tab-btn.active {
+      background: var(--bg-surface);
+      color: var(--sage-600);
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* =========================================
+       4. 식단표 탭 스타일
+       ========================================= */
+    .weekly-range-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .range-segment {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 4px;
+      background: var(--bg-subtle);
+      border-radius: 12px;
+      width: 100%;
+    }
+
+    @media (min-width: 481px) {
+      .range-segment {
+        width: auto;
+        min-width: 228px;
+      }
+    }
+
+    .range-pill {
+      width: 100%;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .range-pill.active {
+      background: var(--bg-surface);
+      color: var(--sage-600);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .range-date-text {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      margin-left: auto;
+    }
+
+    .section-header-note {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding: 0 2px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .legend-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .legend-dot.ok { background: var(--sage-500); }
+    .legend-dot.short { background: var(--apricot-500); }
+
+    .weekly-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .week-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 6px 0 0;
+    }
+
+    .week-divider:first-child {
+      margin-top: 0;
+    }
+
+    .week-divider-label {
+      display: inline-flex;
+      align-items: center;
+      height: 26px;
+      padding: 0 11px;
+      border-radius: var(--radius-pill);
+      background: var(--sage-100);
+      color: var(--sage-700);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .week-divider-line {
+      flex: 1;
+      height: 1px;
+      background: var(--border-light);
+    }
+
+    .day-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-xl);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .day-card.is-today {
+      border-color: var(--sage-200);
+      box-shadow: 0 3px 12px rgba(93, 130, 109, 0.08);
+    }
+
+    .day-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .day-date-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .day-date-text {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .day-today-pill {
+      display: inline-flex;
+      align-items: center;
+      height: 22px;
+      padding: 0 8px;
+      border-radius: var(--radius-pill);
+      background: var(--sage-500);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .day-tomorrow-pill {
+      display: inline-flex;
+      align-items: center;
+      height: 22px;
+      padding: 0 8px;
+      border-radius: var(--radius-pill);
+      background: var(--sage-100);
+      color: var(--sage-700);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .day-meal-count {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .meals-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .meal-block {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-cream);
+      border: 1px solid transparent;
+    }
+
+    .meal-block.is-fed {
+      background: var(--sage-50);
+      border-color: var(--sage-100);
+    }
+
+    .meal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .meal-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 26px;
+      padding: 0 10px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .meal-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-feed {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      background: var(--sage-500);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      gap: 4px;
+      transition: background 0.15s ease;
+    }
+
+    .btn-feed:hover {
+      background: var(--sage-600);
+    }
+
+    .fed-badge {
+      display: inline-flex;
+      align-items: center;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: var(--radius-pill);
+      background: var(--sage-100);
+      color: var(--sage-700);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .btn-undo-meal {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: var(--radius-pill);
+      background: #FFFFFF;
+      border: 1px solid #D5CEC3;
+      color: #5C554C;
+      font-size: 12px;
+      font-weight: 600;
+      gap: 4px;
+      transition: background 0.15s ease;
+    }
+
+    .btn-undo-meal:hover {
+      background: var(--bg-subtle);
+    }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .ing-chip {
+      display: inline-flex;
+      align-items: center;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .ing-chip.in-stock {
+      background: var(--sage-100);
+      color: var(--sage-700);
+    }
+
+    .ing-chip.shortage {
+      background: var(--apricot-50);
+      color: var(--apricot-600);
+      border: 1px solid var(--apricot-200);
+    }
+
+    .ing-chip.fed-chip {
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--sage-200);
+    }
+
+    .empty-day-box {
+      padding: 14px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+      background: var(--bg-cream);
+      border-radius: var(--radius-md);
+    }
+
+    /* =========================================
+       5. 재고 관리 탭 스타일
+       ========================================= */
+    .inv-section-summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .summary-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 14px 8px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .summary-card.alert-short {
+      border-color: var(--apricot-200);
+      background: #FFFBF9;
+    }
+
+    .summary-card.alert-warn {
+      border-color: var(--amber-200);
+      background: #FFFDF5;
+    }
+
+    .summary-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      margin-bottom: 4px;
+    }
+
+    .summary-value {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .summary-value.short { color: var(--apricot-500); }
+    .summary-value.warn { color: var(--amber-600); }
+
+    .summary-unit {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-left: 2px;
+    }
+
+    /* 검색 및 등록 툴바 */
+    .inv-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    @media (min-width: 640px) {
+      .inv-toolbar {
+        flex-direction: row;
+        align-items: center;
+      }
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      width: 100%;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 44px;
+      padding: 0 14px 0 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border-input);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-input:focus {
+      border-color: var(--sage-500);
+      box-shadow: 0 0 0 3px rgba(93, 130, 109, 0.12);
+    }
+
+    .btn-add-stock {
+      width: 100%;
+      height: 44px;
+      padding: 0 18px;
+      border-radius: 12px;
+      background: var(--sage-500);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 700;
+      gap: 6px;
+      box-shadow: 0 2px 6px rgba(93, 130, 109, 0.2);
+      transition: background 0.15s ease;
+    }
+
+    @media (min-width: 640px) {
+      .btn-add-stock {
+        width: auto;
+      }
+    }
+
+    .btn-add-stock:hover {
+      background: var(--sage-600);
+    }
+
+    /* 필터 버튼 그룹 */
+    .inv-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .filter-pill {
+      height: 34px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .filter-pill:hover {
+      background: var(--bg-subtle-hover);
+    }
+
+    .filter-pill.active {
+      background: var(--sage-500);
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+
+    /* 재고 카드 그리드 */
+    .inv-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 720px) {
+      .inv-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .inv-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-xl);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .inv-card.is-shortage {
+      border-color: var(--apricot-200);
+    }
+
+    .inv-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .inv-name-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .inv-name {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 9px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .status-badge.ok {
+      background: var(--sage-50);
+      color: var(--sage-600);
+    }
+
+    .status-badge.short {
+      background: var(--apricot-50);
+      color: var(--apricot-600);
+    }
+
+    .btn-card-add {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      background: var(--sage-50);
+      border: 1px solid var(--sage-200);
+      color: var(--sage-700);
+      font-size: 12.5px;
+      font-weight: 700;
+      gap: 3px;
+      transition: background 0.15s ease;
+    }
+
+    .btn-card-add:hover {
+      background: var(--sage-100);
+    }
+
+    /* 3칸 수치 요약 박스 */
+    .inv-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      background: var(--bg-cream);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 10px 4px;
+    }
+
+    .metric-cell {
+      text-align: center;
+      padding: 0 4px;
+    }
+
+    .metric-cell + .metric-cell {
+      border-left: 1px solid var(--border-light);
+    }
+
+    .metric-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      margin-bottom: 2px;
+    }
+
+    .metric-val {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .metric-val.short { color: var(--apricot-500); }
+    .metric-val.ok { color: var(--sage-600); }
+
+    /* 제조일별 배치 목록 */
+    .batch-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .batch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+    }
+
+    .batch-row.is-expired {
+      background: #FFFBEB;
+      border-color: var(--amber-200);
+    }
+
+    .batch-date-col {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .batch-date-text {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .batch-age-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .batch-age {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .batch-warn-badge {
+      display: inline-flex;
+      align-items: center;
+      height: 18px;
+      padding: 0 6px;
+      border-radius: var(--radius-pill);
+      background: var(--amber-50);
+      color: var(--amber-700);
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .batch-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-qty {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border-radius: 8px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-cream);
+      color: var(--text-primary);
+      font-size: 15px;
+      font-weight: 700;
+      transition: background 0.12s ease;
+    }
+
+    .btn-qty:hover {
+      background: var(--bg-subtle-hover);
+    }
+
+    .btn-qty.del {
+      color: var(--text-muted);
+      background: transparent;
+      border-color: transparent;
+    }
+
+    .btn-qty.del:hover {
+      background: var(--apricot-50);
+      color: var(--apricot-600);
+    }
+
+    .batch-qty-num {
+      min-width: 22px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .no-batch-text {
+      padding: 10px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      background: var(--bg-cream);
+      border-radius: var(--radius-md);
+    }
+
+    .empty-state-card {
+      grid-column: 1 / -1;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-xl);
+      padding: 36px 20px;
+      text-align: center;
+    }
+
+    .empty-state-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .empty-state-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* =========================================
+       6. 모달 공통 & 버튼 스타일
+       ========================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(45, 42, 38, 0.48);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 1000;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg);
+      padding: 20px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .btn-modal-close {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .btn-modal-close:hover {
+      background: var(--bg-subtle-hover);
+      color: var(--text-primary);
+    }
+
+    /* 폼 요소 */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .form-input {
+      width: 100%;
+      height: 42px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-input);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .form-input:focus {
+      border-color: var(--sage-500);
+      box-shadow: 0 0 0 3px rgba(93, 130, 109, 0.14);
+    }
+
+    /* 모달 하단 2열 버튼 */
+    .modal-footer-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      height: 42px;
+      padding: 0 14px;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-subtle-hover);
+    }
+
+    .btn-primary {
+      width: 100%;
+      height: 42px;
+      padding: 0 14px;
+      border-radius: 12px;
+      background: var(--sage-500);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .btn-primary:hover {
+      background: var(--sage-600);
+    }
+
+    /* CSV 모달 전용 */
+    .csv-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      background: var(--bg-subtle);
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+
+    .csv-tab-btn {
+      width: 100%;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .csv-tab-btn.active {
+      background: var(--bg-surface);
+      color: var(--sage-600);
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .csv-guide-box {
+      background: var(--bg-cream);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+      line-height: 1.55;
+    }
+
+    .csv-guide-box strong {
+      color: var(--text-primary);
+    }
+
+    .csv-action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .btn-outline-sm {
+      width: 100%;
+      height: 38px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-input);
+      background: var(--bg-surface);
+      color: var(--sage-700);
+      font-size: 12.5px;
+      font-weight: 700;
+      gap: 5px;
+    }
+
+    .btn-outline-sm:hover {
+      background: var(--sage-50);
+    }
+
+    /* 합치기 / 덮어쓰기 2열 토글 */
+    .mode-toggle-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .btn-mode-toggle {
+      width: 100%;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-cream);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .btn-mode-toggle.active {
+      background: var(--sage-50);
+      border-color: var(--sage-500);
+      color: var(--sage-700);
+      font-weight: 700;
+    }
+
+    .dropzone {
+      border: 2px dashed var(--sage-200);
+      border-radius: var(--radius-lg);
+      background: var(--sage-50);
+      padding: 20px 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dropzone.dragover {
+      border-color: var(--sage-500);
+      background: var(--sage-100);
+    }
+
+    .dropzone-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--sage-700);
+    }
+
+    .dropzone-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .preview-box {
+      background: var(--bg-cream);
+      border: 1px solid var(--sage-200);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .preview-stats {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--sage-700);
+      margin-bottom: 4px;
+    }
+
+    .preview-sample {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* =========================================
+       7. 하단 토스트 메시지
+       ========================================= */
+    .toast-wrap {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      z-index: 2000;
+      width: calc(100% - 28px);
+      max-width: 440px;
+      pointer-events: none;
+      display: flex;
+      justify-content: center;
+    }
+
+    .toast-box {
+      pointer-events: auto;
+      background: #2D2A26;
+      color: #FFFFFF;
+      padding: 12px 14px;
+      border-radius: 14px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      width: 100%;
+    }
+
+    .btn-toast-undo {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 8px;
+      background: var(--sage-500);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .btn-toast-undo:hover {
+      background: var(--sage-600);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container" id="app-root">
+    <!-- 상단 헤더 -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand-group">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <div class="brand-title-row">
+              <h1 class="brand-title">맘마노트</h1>
+              <span class="today-badge" id="header-today-badge">오늘</span>
+            </div>
+            <p class="brand-subtitle">아기 이유식 식단 &amp; 큐브 재고 관리</p>
+          </div>
+        </div>
+
+        <!-- 우상단 정사각형 CSV 관리 버튼 (48x48) -->
+        <button type="button" class="csv-square-btn" data-action="open-csv-modal" aria-label="CSV 관리 열기">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <span>CSV</span>
+        </button>
+      </div>
+
+      <!-- 메인 탭 전환 바 (2열 균등) -->
+      <nav class="main-tabs" aria-label="메인 메뉴">
+        <button type="button" class="main-tab-btn active" id="tab-btn-weekly" data-action="switch-main-tab" data-tab="weekly">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          <span id="tab-weekly-label">식단표 (7일)</span>
+        </button>
+        <button type="button" class="main-tab-btn" id="tab-btn-inventory" data-action="switch-main-tab" data-tab="inventory">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+            <line x1="12" y1="22.08" x2="12" y2="12"></line>
+          </svg>
+          <span>재고 관리</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- 1. 식단표 뷰 -->
+    <main id="view-weekly">
+      <!-- 식단 조회 기간 선택 바 -->
+      <section class="weekly-range-bar" aria-label="식단 조회 기간 선택">
+        <div class="range-segment">
+          <button type="button" class="range-pill active" id="range-btn-7" data-action="set-view-days" data-days="7">7일간</button>
+          <button type="button" class="range-pill" id="range-btn-14" data-action="set-view-days" data-days="14">14일간</button>
+          <button type="button" class="range-pill" id="range-btn-21" data-action="set-view-days" data-days="21">21일간</button>
+        </div>
+        <div class="range-date-text" id="weekly-date-range"></div>
+      </section>
+
+      <div class="section-header-note">
+        <h2 class="section-title" id="weekly-section-title">앞으로 7일간 식단</h2>
+        <div class="legend-group">
+          <span class="legend-item"><span class="legend-dot ok"></span>재고 충분</span>
+          <span class="legend-item"><span class="legend-dot short"></span>누적 소진 시 부족</span>
+        </div>
+      </div>
+
+      <div class="weekly-list" id="weekly-list-container"></div>
+    </main>
+
+    <!-- 2. 재고 관리 뷰 -->
+    <main id="view-inventory" class="hidden">
+      <!-- 요약 카드 3열 -->
+      <section class="inv-section-summary" aria-label="재고 요약">
+        <div class="summary-card">
+          <div class="summary-label">관리 재료</div>
+          <div class="summary-value"><span id="sum-total">0</span><span class="summary-unit">종</span></div>
+        </div>
+        <div class="summary-card alert-short">
+          <div class="summary-label">2주 부족</div>
+          <div class="summary-value short"><span id="sum-short">0</span><span class="summary-unit">종</span></div>
+        </div>
+        <div class="summary-card alert-warn">
+          <div class="summary-label">보관 주의</div>
+          <div class="summary-value warn"><span id="sum-warn">0</span><span class="summary-unit">건</span></div>
+        </div>
+      </section>
+
+      <!-- 검색 및 새 재고 등록 툴바 -->
+      <section class="inv-toolbar">
+        <div class="search-box">
+          <span class="search-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </span>
+          <input type="text" id="inv-search-input" class="search-input" placeholder="재료 검색..." autocomplete="off" />
+        </div>
+        <button type="button" class="btn-add-stock" data-action="open-stock-modal" data-name="">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>새 재고 등록</span>
+        </button>
+      </section>
+
+      <!-- 필터 버튼 그룹 -->
+      <section class="inv-filter-bar" aria-label="재고 필터">
+        <button type="button" class="filter-pill active" id="filter-btn-all" data-action="set-inv-filter" data-filter="all">전체</button>
+        <button type="button" class="filter-pill" id="filter-btn-in-stock" data-action="set-inv-filter" data-filter="in-stock">있는 재료</button>
+        <button type="button" class="filter-pill" id="filter-btn-shortage" data-action="set-inv-filter" data-filter="shortage">부족한 재료</button>
+        <button type="button" class="filter-pill" id="filter-btn-expired" data-action="set-inv-filter" data-filter="expired">보관 주의</button>
+      </section>
+
+      <!-- 재고 카드 그리드 -->
+      <section class="inv-grid" id="inv-grid-container"></section>
+    </main>
+  </div>
+
+  <!-- =========================================
+       모달 1: 새 재고 등록 / 추가
+       ========================================= -->
+  <div class="modal-backdrop hidden" id="stock-modal" data-action="close-backdrop" data-modal="stock-modal">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="stock-modal-title">
+      <div class="modal-header">
+        <h3 class="modal-title" id="stock-modal-title">새 재고 등록</h3>
+        <button type="button" class="btn-modal-close" data-action="close-modal" data-modal="stock-modal" aria-label="닫기">&times;</button>
+      </div>
+      <form id="stock-form">
+        <div class="form-group">
+          <label class="form-label" for="stock-name-input">재료명</label>
+          <input type="text" id="stock-name-input" class="form-input" placeholder="예: 소고기, 당근, 쌀" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="stock-qty-input">큐브 수량 (개)</label>
+          <input type="number" id="stock-qty-input" class="form-input" min="1" max="999" value="3" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="stock-date-input">만든 날짜</label>
+          <input type="date" id="stock-date-input" class="form-input" required />
+        </div>
+        <div class="modal-footer-grid">
+          <button type="button" class="btn-secondary" data-action="close-modal" data-modal="stock-modal">취소</button>
+          <button type="submit" class="btn-primary">저장하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================
+       모달 2: 통합 CSV 관리 (식단표 / 재고)
+       ========================================= -->
+  <div class="modal-backdrop hidden" id="csv-modal" data-action="close-backdrop" data-modal="csv-modal">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="csv-modal-title">
+      <div class="modal-header">
+        <h3 class="modal-title" id="csv-modal-title">CSV 데이터 관리</h3>
+        <button type="button" class="btn-modal-close" data-action="close-modal" data-modal="csv-modal" aria-label="닫기">&times;</button>
+      </div>
+
+      <!-- CSV 모달 내부 탭 -->
+      <div class="csv-tabs">
+        <button type="button" class="csv-tab-btn active" id="csv-tab-meals" data-action="switch-csv-tab" data-csv-tab="meals">식단표 CSV</button>
+        <button type="button" class="csv-tab-btn" id="csv-tab-inventory" data-action="switch-csv-tab" data-csv-tab="inventory">재고 CSV</button>
+      </div>
+
+      <!-- 패널 A: 식단표 CSV -->
+      <div id="csv-panel-meals">
+        <div class="csv-guide-box">
+          <strong>형식 안내:</strong> <code>날짜, 아침, 점심, 저녁</code> (하루 1~3끼)<br />
+          <strong>다중 수량:</strong> <code>쌀*2</code>, <code>소고기(2)</code>, <code>당근 2개</code>, <code>쌀:2</code>, 중복 합산(<code>쌀, 쌀</code>)<br />
+          <strong>구분자:</strong> 쉼표(<code>,</code>), 슬래시(<code>/</code>), 플러스(<code>+</code>), 세미콜론(<code>;</code>)
+        </div>
+
+        <div class="csv-action-grid">
+          <button type="button" class="btn-outline-sm" data-action="download-meals-sample">샘플 다운로드</button>
+          <button type="button" class="btn-outline-sm" data-action="export-meals-csv">현재 식단 내보내기</button>
+        </div>
+
+        <div class="dropzone" id="meals-dropzone" data-action="trigger-file" data-target="meals-file-input">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5D826D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <div class="dropzone-title">식단표 CSV 파일을 드래그하거나 클릭하세요</div>
+          <div class="dropzone-sub">UTF-8 및 엑셀 한글(EUC-KR) 자동 인식</div>
+          <input type="file" id="meals-file-input" accept=".csv,text/csv" class="hidden" />
+        </div>
+
+        <div class="preview-box hidden" id="meals-preview-box">
+          <div class="preview-stats" id="meals-preview-stats"></div>
+          <div class="preview-sample" id="meals-preview-sample"></div>
+        </div>
+
+        <div class="modal-footer-grid">
+          <button type="button" class="btn-secondary" data-action="close-modal" data-modal="csv-modal">취소</button>
+          <button type="button" class="btn-primary" id="btn-apply-meals-csv" data-action="apply-meals-csv" disabled>적용하기</button>
+        </div>
+      </div>
+
+      <!-- 패널 B: 재고 CSV -->
+      <div id="csv-panel-inventory" class="hidden">
+        <div class="csv-guide-box">
+          <strong>형식 안내:</strong> <code>재료명, 수량, 만든날짜</code><br />
+          <strong>날짜 형식:</strong> <code>YYYY-MM-DD</code>, <code>YYYY.MM.DD</code>, <code>YYYY/MM/DD</code> (빈 칸은 오늘 날짜)
+        </div>
+
+        <div class="csv-action-grid">
+          <button type="button" class="btn-outline-sm" data-action="download-inv-sample">샘플 다운로드</button>
+          <button type="button" class="btn-outline-sm" data-action="export-inv-csv">현재 재고 내보내기</button>
+        </div>
+
+        <div class="mode-toggle-grid">
+          <button type="button" class="btn-mode-toggle active" id="inv-mode-merge" data-action="set-inv-import-mode" data-mode="merge">기존에 합치기</button>
+          <button type="button" class="btn-mode-toggle" id="inv-mode-replace" data-action="set-inv-import-mode" data-mode="replace">덮어쓰기</button>
+        </div>
+
+        <div class="dropzone" id="inv-dropzone" data-action="trigger-file" data-target="inv-file-input">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5D826D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <div class="dropzone-title">재고 CSV 파일을 드래그하거나 클릭하세요</div>
+          <div class="dropzone-sub">UTF-8 및 엑셀 한글(EUC-KR) 자동 인식</div>
+          <input type="file" id="inv-file-input" accept=".csv,text/csv" class="hidden" />
+        </div>
+
+        <div class="preview-box hidden" id="inv-preview-box">
+          <div class="preview-stats" id="inv-preview-stats"></div>
+          <div class="preview-sample" id="inv-preview-sample"></div>
+        </div>
+
+        <div class="modal-footer-grid">
+          <button type="button" class="btn-secondary" data-action="close-modal" data-modal="csv-modal">취소</button>
+          <button type="button" class="btn-primary" id="btn-apply-inv-csv" data-action="apply-inv-csv" disabled>적용하기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 하단 토스트 -->
+  <div class="toast-wrap hidden" id="toast-wrap">
+    <div class="toast-box">
+      <span id="toast-message"></span>
+      <button type="button" class="btn-toast-undo hidden" id="toast-undo-btn" data-action="toast-undo">되돌리기</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================
+         1. 안전한 Storage 래퍼 (메모리 Fallback 포함)
+         ========================================= */
+      const memoryStore = {};
+      const Storage = {
+        get(key) {
+          try {
+            return window.localStorage.getItem(key);
+          } catch (e) {
+            return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
+          }
+        },
+        set(key, val) {
+          try {
+            window.localStorage.setItem(key, val);
+          } catch (e) {
+            memoryStore[key] = String(val);
+          }
+        }
+      };
+
+      const KEYS = {
+        MEALS: 'mammanote_meals_v2',
+        INVENTORY: 'mammanote_inventory_v2',
+        FED: 'mammanote_fed_v2',
+        VIEW_DAYS: 'mammanote_view_days_v2',
+        LEGACY_MEALS: 'babyfood_meals',
+        LEGACY_INV: 'babyfood_inventory',
+        LEGACY_FED: 'babyfood_fed'
+      };
+
+      /* =========================================
+         2. 날짜 유틸리티 (로컬 타임존 기준)
+         ========================================= */
+      const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+
+      function getTodayStr() {
+        return formatDateStr(new Date());
+      }
+
+      function formatDateStr(dateObj) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const d = String(dateObj.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function addDays(baseDateStr, offset) {
+        const [y, m, d] = baseDateStr.split('-').map(Number);
+        const dt = new Date(y, m - 1, d + offset);
+        return formatDateStr(dt);
+      }
+
+      function diffDays(fromDateStr, toDateStr) {
+        const [y1, m1, d1] = fromDateStr.split('-').map(Number);
+        const [y2, m2, d2] = toDateStr.split('-').map(Number);
+        const t1 = new Date(y1, m1 - 1, d1).getTime();
+        const t2 = new Date(y2, m2 - 1, d2).getTime();
+        return Math.floor((t2 - t1) / 86400000);
+      }
+
+      function formatKoreanDate(dateStr) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        return `${m}월 ${d}일 (${WEEKDAYS[dt.getDay()]})`;
+      }
+
+      function normalizeDateStr(raw) {
+        if (!raw) return getTodayStr();
+        const cleaned = String(raw).trim().replace(/[./]/g, '-');
+        const match = cleaned.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+        if (!match) return getTodayStr();
+        const y = match[1];
+        const m = match[2].padStart(2, '0');
+        const d = match[3].padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      /* =========================================
+         3. 전역 상태 및 데이터 정규화
+         ========================================= */
+      const state = {
+        mainTab: 'weekly',        // 'weekly' | 'inventory'
+        viewDays: 7,              // 7 | 14 | 21
+        invFilter: 'all',         // 'all' | 'in-stock' | 'shortage' | 'expired'
+        invImportMode: 'merge',   // 'merge' | 'replace'
+        searchQuery: '',
+        meals: {},                // { 'YYYY-MM-DD': [ [ {name, qty}, ... ], ... ] }
+        inventory: {},            // { '재료명': [ { madeDate: 'YYYY-MM-DD', qty: 3 }, ... ] }
+        fed: {},                  // { 'YYYY-MM-DD_0': { fedAt, deductions: [{name, madeDate, qty}] } }
+        pendingMealsCsv: null,
+        pendingInvCsv: null,
+        lastUndoKey: null,
+        toastTimer: null
+      };
+
+      function parseSingleIngredientToken(token) {
+        const t = String(token || '').trim();
+        if (!t) return null;
+
+        let m = t.match(/^(.+?)\s*[*xX×:]\s*(\d+)\s*개?$/);
+        if (m) return { name: m[1].trim(), qty: Math.max(1, parseInt(m[2], 10)) };
+
+        m = t.match(/^(.+?)\s*\(\s*(\d+)\s*개?\s*\)$/);
+        if (m) return { name: m[1].trim(), qty: Math.max(1, parseInt(m[2], 10)) };
+
+        m = t.match(/^(.+?)\s+(\d+)\s*개?$/);
+        if (m) return { name: m[1].trim(), qty: Math.max(1, parseInt(m[2], 10)) };
+
+        return { name: t, qty: 1 };
+      }
+
+      function sanitizeMealItems(rawMeal) {
+        if (!Array.isArray(rawMeal)) return [];
+        const map = new Map();
+        rawMeal.forEach(item => {
+          let name = '';
+          let qty = 1;
+          if (typeof item === 'string') {
+            const parsed = parseSingleIngredientToken(item);
+            if (parsed) {
+              name = parsed.name;
+              qty = parsed.qty;
+            }
+          } else if (item && typeof item === 'object') {
+            name = String(item.name || '').trim();
+            qty = Math.max(1, parseInt(item.qty, 10) || 1);
+          }
+          if (name) {
+            map.set(name, (map.get(name) || 0) + qty);
+          }
+        });
+        return Array.from(map.entries()).map(([name, qty]) => ({ name, qty }));
+      }
+
+      function sanitizeMealsData(raw) {
+        const result = {};
+        if (!raw || typeof raw !== 'object') return result;
+        Object.keys(raw).forEach(dateKey => {
+          const normDate = normalizeDateStr(dateKey);
+          const dayMeals = raw[dateKey];
+          if (Array.isArray(dayMeals)) {
+            result[normDate] = dayMeals.slice(0, 3).map(m => sanitizeMealItems(m));
+          }
+        });
+        return result;
+      }
+
+      function sanitizeInventoryData(raw) {
+        const result = {};
+        if (!raw || typeof raw !== 'object') return result;
+        Object.keys(raw).forEach(name => {
+          const cleanName = String(name || '').trim();
+          if (!cleanName) return;
+          const batches = Array.isArray(raw[name]) ? raw[name] : [];
+          const byDate = new Map();
+          batches.forEach(b => {
+            if (!b || typeof b !== 'object') return;
+            const madeDate = normalizeDateStr(b.madeDate || b.date);
+            const qty = parseInt(b.qty, 10) || 0;
+            if (qty > 0) {
+              byDate.set(madeDate, (byDate.get(madeDate) || 0) + qty);
+            }
+          });
+          const sorted = Array.from(byDate.entries())
+            .map(([madeDate, qty]) => ({ madeDate, qty }))
+            .sort((a, b) => a.madeDate.localeCompare(b.madeDate));
+          if (sorted.length > 0) {
+            result[cleanName] = sorted;
+          }
+        });
+        return result;
+      }
+
+      function sanitizeFedData(raw) {
+        const result = {};
+        if (!raw || typeof raw !== 'object') return result;
+        Object.keys(raw).forEach(k => {
+          const v = raw[k];
+          if (v === true) {
+            result[k] = { fedAt: Date.now(), deductions: [] };
+          } else if (v && typeof v === 'object') {
+            const deds = Array.isArray(v.deductions)
+              ? v.deductions
+                  .filter(d => d && d.name && d.madeDate && (parseInt(d.qty, 10) || 0) > 0)
+                  .map(d => ({ name: String(d.name), madeDate: normalizeDateStr(d.madeDate), qty: parseInt(d.qty, 10) }))
+              : [];
+            result[k] = { fedAt: v.fedAt || Date.now(), deductions: deds };
+          }
+        });
+        return result;
+      }
+
+      /* =========================================
+         4. 초기 한국어 샘플 데이터 생성 (21일치)
+         ========================================= */
+      function buildSampleData() {
+        const today = getTodayStr();
+        const meals = {};
+        const samplePlans = [
+          [['쌀*2', '소고기*2', '청경채', '당근'], ['쌀*2', '닭고기', '애호박', '양파']],
+          [['쌀*2', '달걀', '브로콜리', '단호박*2'], ['쌀*2', '소고기*2', '시금치', '무']],
+          [['쌀*2', '대구살', '애호박', '당근'], ['쌀*2', '두부', '청경채', '양파'], ['오트밀', '사과', '고구마']],
+          [['쌀*2', '소고기*2', '브로콜리', '양배추'], ['쌀*2', '닭고기', '단호박*2', '당근']],
+          [['쌀*2', '달걀', '시금치', '두부'], ['쌀*2', '소고기*2', '애호박', '무']],
+          [['쌀*2', '대구살', '청경채', '당근'], ['쌀*2', '닭고기', '양배추', '고구마'], ['오트밀', '배', '단호박']],
+          [['쌀*2', '소고기*2', '브로콜리', '양파'], ['쌀*2', '달걀', '애호박', '당근']],
+          [['쌀*2', '닭고기', '시금치', '단호박*2'], ['쌀*2', '소고기*2', '청경채', '무']],
+          [['쌀*2', '두부', '당근', '양배추'], ['쌀*2', '대구살', '애호박', '양파']],
+          [['쌀*2', '소고기*2', '브로콜리', '고구마'], ['쌀*2', '달걀', '청경채', '당근']],
+          [['쌀*2', '닭고기', '무', '양파'], ['쌀*2', '소고기*2', '시금치', '단호박*2']],
+          [['쌀*2', '대구살', '양배추', '당근'], ['쌀*2', '두부', '애호박', '브로콜리']],
+          [['쌀*2', '소고기*2', '청경채', '고구마'], ['쌀*2', '닭고기', '당근', '양파']],
+          [['쌀*2', '달걀', '단호박*2', '브로콜리'], ['쌀*2', '소고기*2', '애호박', '무']],
+          [['쌀*2', '소고기*2', '시금치', '당근'], ['쌀*2', '대구살', '양배추', '양파']],
+          [['쌀*2', '닭고기', '브로콜리', '고구마'], ['쌀*2', '두부', '청경채', '단호박*2']],
+          [['쌀*2', '달걀', '애호박', '무'], ['쌀*2', '소고기*2', '당근', '양파'], ['오트밀', '사과', '단호박']],
+          [['쌀*2', '대구살', '시금치', '양배추'], ['쌀*2', '닭고기', '브로콜리', '당근']],
+          [['쌀*2', '소고기*2', '청경채', '고구마'], ['쌀*2', '달걀', '애호박', '두부']],
+          [['쌀*2', '닭고기', '단호박*2', '양파'], ['쌀*2', '소고기*2', '브로콜리', '무'], ['오트밀', '배', '고구마']],
+          [['쌀*2', '두부', '당근', '시금치'], ['쌀*2', '대구살', '청경채', '애호박']]
+        ];
+
+        samplePlans.forEach((dayPlan, idx) => {
+          const dStr = addDays(today, idx);
+          meals[dStr] = dayPlan.map(m => sanitizeMealItems(m));
+        });
+
+        const inventory = {
+          '쌀': [
+            { madeDate: addDays(today, -4), qty: 8 },
+            { madeDate: addDays(today, -1), qty: 12 }
+          ],
+          '소고기': [
+            { madeDate: addDays(today, -5), qty: 6 },
+            { madeDate: addDays(today, -2), qty: 6 }
+          ],
+          '당근': [
+            { madeDate: addDays(today, -15), qty: 2 },
+            { madeDate: addDays(today, -3), qty: 4 }
+          ],
+          '청경채': [
+            { madeDate: addDays(today, -3), qty: 5 }
+          ],
+          '애호박': [
+            { madeDate: addDays(today, -16), qty: 3 },
+            { madeDate: addDays(today, -2), qty: 4 }
+          ],
+          '닭고기': [
+            { madeDate: addDays(today, -4), qty: 4 }
+          ],
+          '단호박': [
+            { madeDate: addDays(today, -2), qty: 5 }
+          ],
+          '브로콜리': [
+            { madeDate: addDays(today, -3), qty: 3 }
+          ],
+          '양파': [
+            { madeDate: addDays(today, -5), qty: 4 }
+          ],
+          '달걀': [
+            { madeDate: addDays(today, -1), qty: 3 }
+          ]
+        };
+
+        return { meals, inventory };
+      }
+
+      function loadAllData() {
+        let rawMeals = null;
+        let rawInv = null;
+        let rawFed = null;
+
+        const savedDays = parseInt(Storage.get(KEYS.VIEW_DAYS), 10);
+        if (savedDays === 7 || savedDays === 14 || savedDays === 21) {
+          state.viewDays = savedDays;
+        }
+
+        try {
+          const mStr = Storage.get(KEYS.MEALS) || Storage.get(KEYS.LEGACY_MEALS);
+          if (mStr) rawMeals = JSON.parse(mStr);
+        } catch (e) {}
+
+        try {
+          const iStr = Storage.get(KEYS.INVENTORY) || Storage.get(KEYS.LEGACY_INV);
+          if (iStr) rawInv = JSON.parse(iStr);
+        } catch (e) {}
+
+        try {
+          const fStr = Storage.get(KEYS.FED) || Storage.get(KEYS.LEGACY_FED);
+          if (fStr) rawFed = JSON.parse(fStr);
+        } catch (e) {}
+
+        const meals = sanitizeMealsData(rawMeals);
+        const inventory = sanitizeInventoryData(rawInv);
+        const fed = sanitizeFedData(rawFed);
+
+        if (Object.keys(meals).length === 0 && Object.keys(inventory).length === 0) {
+          const sample = buildSampleData();
+          state.meals = sample.meals;
+          state.inventory = sample.inventory;
+          state.fed = {};
+          saveAllData();
+        } else {
+          state.meals = meals;
+          state.inventory = inventory;
+          state.fed = fed;
+        }
+      }
+
+      function saveAllData() {
+        Storage.set(KEYS.MEALS, JSON.stringify(state.meals));
+        Storage.set(KEYS.INVENTORY, JSON.stringify(state.inventory));
+        Storage.set(KEYS.FED, JSON.stringify(state.fed));
+      }
+
+      /* =========================================
+         5. 재고 계산 & FIFO 차감/되돌리기 로직
+         ========================================= */
+      function getTotalStock(name) {
+        const batches = state.inventory[name];
+        if (!Array.isArray(batches)) return 0;
+        return batches.reduce((sum, b) => sum + (b.qty || 0), 0);
+      }
+
+      function addStockBatch(name, madeDate, qty) {
+        const cleanName = String(name || '').trim();
+        const cleanDate = normalizeDateStr(madeDate);
+        const addQty = parseInt(qty, 10) || 0;
+        if (!cleanName || addQty <= 0) return;
+
+        if (!state.inventory[cleanName]) {
+          state.inventory[cleanName] = [];
+        }
+        const existing = state.inventory[cleanName].find(b => b.madeDate === cleanDate);
+        if (existing) {
+          existing.qty += addQty;
+        } else {
+          state.inventory[cleanName].push({ madeDate: cleanDate, qty: addQty });
+        }
+        state.inventory[cleanName].sort((a, b) => a.madeDate.localeCompare(b.madeDate));
+      }
+
+      function adjustBatchQty(name, madeDate, delta) {
+        const batches = state.inventory[name];
+        if (!Array.isArray(batches)) return;
+        const idx = batches.findIndex(b => b.madeDate === madeDate);
+        if (idx === -1) return;
+
+        batches[idx].qty += delta;
+        if (batches[idx].qty <= 0) {
+          batches.splice(idx, 1);
+        }
+        if (batches.length === 0) {
+          delete state.inventory[name];
+        }
+        saveAllData();
+        renderAll();
+      }
+
+      function deleteBatch(name, madeDate) {
+        const batches = state.inventory[name];
+        if (!Array.isArray(batches)) return;
+        state.inventory[name] = batches.filter(b => b.madeDate !== madeDate);
+        if (state.inventory[name].length === 0) {
+          delete state.inventory[name];
+        }
+        saveAllData();
+        renderAll();
+        showToast(`${name} (${madeDate}) 배치를 삭제했습니다.`);
+      }
+
+      function markMealFed(dateStr, mealIdx) {
+        const key = `${dateStr}_${mealIdx}`;
+        if (state.fed[key]) return;
+
+        const dayMeals = state.meals[dateStr] || [];
+        const mealItems = dayMeals[mealIdx] || [];
+        const deductions = [];
+
+        mealItems.forEach(item => {
+          let remain = item.qty;
+          const batches = state.inventory[item.name];
+          if (!Array.isArray(batches) || batches.length === 0) return;
+
+          batches.sort((a, b) => a.madeDate.localeCompare(b.madeDate));
+          for (let i = 0; i < batches.length && remain > 0; i++) {
+            const take = Math.min(batches[i].qty, remain);
+            if (take > 0) {
+              batches[i].qty -= take;
+              remain -= take;
+              deductions.push({ name: item.name, madeDate: batches[i].madeDate, qty: take });
+            }
+          }
+          state.inventory[item.name] = batches.filter(b => b.qty > 0);
+          if (state.inventory[item.name].length === 0) {
+            delete state.inventory[item.name];
+          }
+        });
+
+        state.fed[key] = { fedAt: Date.now(), deductions };
+        saveAllData();
+        renderAll();
+
+        const totalDeducted = deductions.reduce((s, d) => s + d.qty, 0);
+        const msg = totalDeducted > 0
+          ? `먹었어요 체크 완료! 큐브 ${totalDeducted}개가 차감되었습니다.`
+          : '먹었어요 체크 완료! (차감할 보유 재고 없음)';
+        showToast(msg, key);
+      }
+
+      function undoMealFed(key) {
+        const record = state.fed[key];
+        if (!record) return;
+
+        const deductions = Array.isArray(record.deductions) ? record.deductions : [];
+        deductions.forEach(d => {
+          addStockBatch(d.name, d.madeDate, d.qty);
+        });
+
+        delete state.fed[key];
+        saveAllData();
+        renderAll();
+        showToast('먹었어요 체크를 되돌리고 재고를 원복했습니다.');
+      }
+
+      function calculateNeeds() {
+        const today = getTodayStr();
+        const limit14 = addDays(today, 13);
+        const need2Weeks = {};
+        const needTotal = {};
+
+        Object.keys(state.meals).forEach(dateStr => {
+          if (dateStr < today) return;
+          const dayMeals = state.meals[dateStr] || [];
+          dayMeals.forEach((mealItems, mealIdx) => {
+            const fedKey = `${dateStr}_${mealIdx}`;
+            if (state.fed[fedKey]) return;
+            mealItems.forEach(item => {
+              needTotal[item.name] = (needTotal[item.name] || 0) + item.qty;
+              if (dateStr <= limit14) {
+                need2Weeks[item.name] = (need2Weeks[item.name] || 0) + item.qty;
+              }
+            });
+          });
+        });
+
+        return { need2Weeks, needTotal };
+      }
+
+      /* =========================================
+         6. 렌더링 함수
+         ========================================= */
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function renderHeader() {
+        const badge = document.getElementById('header-today-badge');
+        if (badge) badge.textContent = formatKoreanDate(getTodayStr());
+
+        const tabWeeklyLabel = document.getElementById('tab-weekly-label');
+        if (tabWeeklyLabel) tabWeeklyLabel.textContent = `식단표 (${state.viewDays}일)`;
+
+        const btnW = document.getElementById('tab-btn-weekly');
+        const btnI = document.getElementById('tab-btn-inventory');
+        const viewW = document.getElementById('view-weekly');
+        const viewI = document.getElementById('view-inventory');
+
+        if (state.mainTab === 'weekly') {
+          btnW.classList.add('active');
+          btnI.classList.remove('active');
+          viewW.classList.remove('hidden');
+          viewI.classList.add('hidden');
+        } else {
+          btnW.classList.remove('active');
+          btnI.classList.add('active');
+          viewW.classList.add('hidden');
+          viewI.classList.remove('hidden');
+        }
+      }
+
+      function renderWeeklyView() {
+        const container = document.getElementById('weekly-list-container');
+        if (!container) return;
+
+        const today = getTodayStr();
+        const endDateStr = addDays(today, state.viewDays - 1);
+
+        [7, 14, 21].forEach(d => {
+          const btn = document.getElementById(`range-btn-${d}`);
+          if (btn) btn.classList.toggle('active', state.viewDays === d);
+        });
+
+        const rangeEl = document.getElementById('weekly-date-range');
+        if (rangeEl) {
+          const [, m1, d1] = today.split('-').map(Number);
+          const [, m2, d2] = endDateStr.split('-').map(Number);
+          rangeEl.textContent = `${m1}월 ${d1}일 ~ ${m2}월 ${d2}일`;
+        }
+
+        const titleEl = document.getElementById('weekly-section-title');
+        if (titleEl) {
+          titleEl.textContent = `앞으로 ${state.viewDays}일간 식단`;
+        }
+
+        const mealLabels = ['아침', '점심', '저녁'];
+        let html = '';
+
+        // 현재 보유 재고를 복사해 날짜·끼니 순으로 누적 차감 시뮬레이션
+        const runningStock = {};
+        Object.keys(state.inventory).forEach(name => {
+          runningStock[name] = getTotalStock(name);
+        });
+
+        for (let i = 0; i < state.viewDays; i++) {
+          if (state.viewDays > 7 && i % 7 === 0) {
+            const weekNum = Math.floor(i / 7) + 1;
+            const wStart = addDays(today, i);
+            const wEnd = addDays(today, Math.min(i + 6, state.viewDays - 1));
+            const [, sm, sd] = wStart.split('-').map(Number);
+            const [, em, ed] = wEnd.split('-').map(Number);
+            html += `
+              <div class="week-divider">
+                <span class="week-divider-label">${weekNum}주차 (${sm}/${sd} ~ ${em}/${ed})</span>
+                <span class="week-divider-line"></span>
+              </div>
+            `;
+          }
+
+          const dateStr = addDays(today, i);
+          const isToday = i === 0;
+          const isTomorrow = i === 1;
+          const rawDayMeals = state.meals[dateStr] || [];
+          const validMeals = rawDayMeals.filter(m => Array.isArray(m) && m.length > 0);
+
+          html += `
+            <article class="day-card ${isToday ? 'is-today' : ''}">
+              <div class="day-card-header">
+                <div class="day-date-group">
+                  <span class="day-date-text">${escapeHtml(formatKoreanDate(dateStr))}</span>
+                  ${isToday ? '<span class="day-today-pill">오늘</span>' : ''}
+                  ${isTomorrow ? '<span class="day-tomorrow-pill">내일</span>' : ''}
+                </div>
+                <span class="day-meal-count">${validMeals.length}끼</span>
+              </div>
+          `;
+
+          if (validMeals.length === 0) {
+            html += `<div class="empty-day-box">등록된 식단이 없습니다. 우상단 CSV 버튼으로 식단표를 등록해보세요.</div>`;
+          } else {
+            html += `<div class="meals-stack">`;
+            rawDayMeals.forEach((mealItems, mealIdx) => {
+              if (!Array.isArray(mealItems) || mealItems.length === 0) return;
+              const fedKey = `${dateStr}_${mealIdx}`;
+              const isFed = Boolean(state.fed[fedKey]);
+              const label = mealLabels[mealIdx] || `${mealIdx + 1}끼`;
+
+              const chipsHtml = mealItems.map(item => {
+                const text = item.qty > 1 ? `${item.name} ×${item.qty}` : item.name;
+                if (isFed) {
+                  // 이미 먹었어요 처리된 끼니는 실제 재고에서 차감 완료되었으므로 누적 차감 생략
+                  return `<span class="ing-chip fed-chip" title="섭취 완료">${escapeHtml(text)}</span>`;
+                }
+
+                const available = runningStock[item.name] || 0;
+                let chipClass = 'in-stock';
+                let tooltip = '';
+
+                if (available >= item.qty) {
+                  runningStock[item.name] = available - item.qty;
+                  chipClass = 'in-stock';
+                  tooltip = `예상 잔여 ${available}개 / 필요 ${item.qty}개 (차감 후 ${available - item.qty}개 남음)`;
+                } else {
+                  const lack = item.qty - available;
+                  runningStock[item.name] = 0;
+                  chipClass = 'shortage';
+                  tooltip = `예상 잔여 ${available}개 / 필요 ${item.qty}개 (${lack}개 부족)`;
+                }
+
+                return `<span class="ing-chip ${chipClass}" title="${escapeHtml(tooltip)}">${escapeHtml(text)}</span>`;
+              }).join('');
+
+              const actionHtml = isFed
+                ? `
+                  <span class="fed-badge">✓ 완료</span>
+                  <button type="button" class="btn-undo-meal" data-action="undo-meal" data-key="${escapeHtml(fedKey)}">되돌리기 ↩</button>
+                `
+                : `
+                  <button type="button" class="btn-feed" data-action="feed-meal" data-date="${escapeHtml(dateStr)}" data-idx="${mealIdx}">먹었어요</button>
+                `;
+
+              html += `
+                <div class="meal-block ${isFed ? 'is-fed' : ''}">
+                  <div class="meal-header">
+                    <span class="meal-label">${escapeHtml(label)}</span>
+                    <div class="meal-actions">${actionHtml}</div>
+                  </div>
+                  <div class="chip-list">${chipsHtml}</div>
+                </div>
+              `;
+            });
+            html += `</div>`;
+          }
+
+          html += `</article>`;
+        }
+
+        container.innerHTML = html;
+      }
+
+      function renderInventoryView() {
+        const container = document.getElementById('inv-grid-container');
+        if (!container) return;
+
+        const today = getTodayStr();
+        const { need2Weeks, needTotal } = calculateNeeds();
+
+        const allNamesSet = new Set([
+          ...Object.keys(state.inventory),
+          ...Object.keys(needTotal)
+        ]);
+
+        let shortCount = 0;
+        let expiredBatchCount = 0;
+
+        const items = Array.from(allNamesSet).map(name => {
+          const batches = (state.inventory[name] || []).slice().sort((a, b) => a.madeDate.localeCompare(b.madeDate));
+          const stock = batches.reduce((s, b) => s + b.qty, 0);
+          const n2w = need2Weeks[name] || 0;
+          const nAll = needTotal[name] || 0;
+          const shortage = Math.max(0, n2w - stock);
+          if (shortage > 0) shortCount++;
+
+          let hasExpired = false;
+          batches.forEach(b => {
+            if (diffDays(b.madeDate, today) >= 14) {
+              hasExpired = true;
+              expiredBatchCount++;
+            }
+          });
+
+          return { name, batches, stock, n2w, nAll, shortage, hasExpired };
+        });
+
+        document.getElementById('sum-total').textContent = String(items.length);
+        document.getElementById('sum-short').textContent = String(shortCount);
+        document.getElementById('sum-warn').textContent = String(expiredBatchCount);
+
+        ['all', 'in-stock', 'shortage', 'expired'].forEach(f => {
+          const btn = document.getElementById(`filter-btn-${f}`);
+          if (btn) btn.classList.toggle('active', state.invFilter === f);
+        });
+
+        const q = state.searchQuery.trim().toLowerCase();
+        const filtered = items.filter(item => {
+          if (q && !item.name.toLowerCase().includes(q)) return false;
+          if (state.invFilter === 'in-stock' && item.stock <= 0) return false;
+          if (state.invFilter === 'shortage' && item.shortage <= 0) return false;
+          if (state.invFilter === 'expired' && !item.hasExpired) return false;
+          return true;
+        }).sort((a, b) => {
+          if (state.invFilter === 'in-stock') return a.name.localeCompare(b.name, 'ko');
+          if (b.shortage !== a.shortage) return b.shortage - a.shortage;
+          return a.name.localeCompare(b.name, 'ko');
+        });
+
+        if (filtered.length === 0) {
+          const title = state.invFilter === 'in-stock'
+            ? '현재 보유 중인 재료가 없습니다.'
+            : '조건에 맞는 재료가 없습니다.';
+          const desc = state.invFilter === 'in-stock'
+            ? '새 재고를 등록하거나 CSV로 보유 재고를 불러와보세요.'
+            : '검색어나 필터를 변경해보세요.';
+          container.innerHTML = `
+            <div class="empty-state-card">
+              <div class="empty-state-title">${title}</div>
+              <div class="empty-state-desc">${desc}</div>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = filtered.map(item => {
+          const statusBadge = item.shortage > 0
+            ? `<span class="status-badge short">2주치 ${item.shortage}개 부족</span>`
+            : `<span class="status-badge ok">충분</span>`;
+
+          const batchesHtml = item.batches.length === 0
+            ? `<div class="no-batch-text">보유 중인 큐브가 없습니다.</div>`
+            : `<div class="batch-list">${item.batches.map(b => {
+                const age = diffDays(b.madeDate, today);
+                const isExpired = age >= 14;
+                const ageLabel = age >= 0 ? `D+${age}` : `D${age}`;
+                return `
+                  <div class="batch-row ${isExpired ? 'is-expired' : ''}">
+                    <div class="batch-date-col">
+                      <span class="batch-date-text">${escapeHtml(b.madeDate)}</span>
+                      <div class="batch-age-row">
+                        <span class="batch-age">${ageLabel}</span>
+                        ${isExpired ? '<span class="batch-warn-badge">보관주의</span>' : ''}
+                      </div>
+                    </div>
+                    <div class="batch-controls">
+                      <button type="button" class="btn-qty" data-action="adj-batch" data-name="${escapeHtml(item.name)}" data-date="${escapeHtml(b.madeDate)}" data-delta="-1" aria-label="수량 감소">-</button>
+                      <span class="batch-qty-num">${b.qty}</span>
+                      <button type="button" class="btn-qty" data-action="adj-batch" data-name="${escapeHtml(item.name)}" data-date="${escapeHtml(b.madeDate)}" data-delta="1" aria-label="수량 증가">+</button>
+                      <button type="button" class="btn-qty del" data-action="del-batch" data-name="${escapeHtml(item.name)}" data-date="${escapeHtml(b.madeDate)}" aria-label="배치 삭제">&times;</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}</div>`;
+
+          return `
+            <article class="inv-card ${item.shortage > 0 ? 'is-shortage' : ''}">
+              <div class="inv-card-top">
+                <div class="inv-name-group">
+                  <h3 class="inv-name">${escapeHtml(item.name)}</h3>
+                  ${statusBadge}
+                </div>
+                <button type="button" class="btn-card-add" data-action="open-stock-modal" data-name="${escapeHtml(item.name)}">+ 추가</button>
+              </div>
+              <div class="inv-metrics">
+                <div class="metric-cell">
+                  <div class="metric-label">2주 필요</div>
+                  <div class="metric-val">${item.n2w}개</div>
+                </div>
+                <div class="metric-cell">
+                  <div class="metric-label">전체 필요</div>
+                  <div class="metric-val">${item.nAll}개</div>
+                </div>
+                <div class="metric-cell">
+                  <div class="metric-label">현재 재고</div>
+                  <div class="metric-val ${item.shortage > 0 ? 'short' : 'ok'}">${item.stock}개</div>
+                </div>
+              </div>
+              ${batchesHtml}
+            </article>
+          `;
+        }).join('');
+      }
+
+      function renderAll() {
+        renderHeader();
+        renderWeeklyView();
+        renderInventoryView();
+      }
+
+      /* =========================================
+         7. CSV 파싱, 디코딩(UTF-8/EUC-KR), 내보내기
+         ========================================= */
+      function parseCsvLines(text) {
+        const rows = [];
+        let row = [];
+        let field = '';
+        let inQuotes = false;
+
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          const next = text[i + 1];
+
+          if (inQuotes) {
+            if (ch === '"' && next === '"') {
+              field += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              field += ch;
+            }
+          } else {
+            if (ch === '"') {
+              inQuotes = true;
+            } else if (ch === ',') {
+              row.push(field.trim());
+              field = '';
+            } else if (ch === '\r' && next === '\n') {
+              row.push(field.trim());
+              rows.push(row);
+              row = [];
+              field = '';
+              i++;
+            } else if (ch === '\n' || ch === '\r') {
+              row.push(field.trim());
+              rows.push(row);
+              row = [];
+              field = '';
+            } else {
+              field += ch;
+            }
+          }
+        }
+        if (field.length > 0 || row.length > 0) {
+          row.push(field.trim());
+          rows.push(row);
+        }
+        return rows.filter(r => r.some(cell => cell.length > 0));
+      }
+
+      function parseMealCell(cellStr) {
+        if (!cellStr) return [];
+        const tokens = String(cellStr).split(/[,/+;]+/);
+        const map = new Map();
+        tokens.forEach(tok => {
+          const parsed = parseSingleIngredientToken(tok);
+          if (parsed && parsed.name) {
+            map.set(parsed.name, (map.get(parsed.name) || 0) + parsed.qty);
+          }
+        });
+        return Array.from(map.entries()).map(([name, qty]) => ({ name, qty }));
+      }
+
+      function readCsvFileWithEncoding(file, callback) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          const buffer = e.target.result;
+          let text = '';
+          try {
+            const utf8Decoder = new TextDecoder('utf-8', { fatal: true });
+            text = utf8Decoder.decode(buffer);
+          } catch (err) {
+            try {
+              const eucKrDecoder = new TextDecoder('euc-kr');
+              text = eucKrDecoder.decode(buffer);
+            } catch (err2) {
+              text = new TextDecoder('utf-8').decode(buffer);
+            }
+          }
+          if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+          callback(text);
+        };
+        reader.readAsArrayBuffer(file);
+      }
+
+      function handleMealsCsvFile(file) {
+        if (!file) return;
+        readCsvFileWithEncoding(file, text => {
+          const rows = parseCsvLines(text);
+          const parsedMeals = {};
+          let mealCount = 0;
+          let cubeCount = 0;
+          const samples = [];
+
+          rows.forEach((cols, idx) => {
+            if (cols.length < 2) return;
+            const first = cols[0].replace(/[./]/g, '-');
+            if (idx === 0 && !/^\d{4}-\d{1,2}-\d{1,2}$/.test(first)) return;
+            if (!/^\d{4}-\d{1,2}-\d{1,2}$/.test(first)) return;
+
+            const dateStr = normalizeDateStr(first);
+            const dayMeals = [];
+            for (let c = 1; c <= 3; c++) {
+              if (cols[c]) {
+                const items = parseMealCell(cols[c]);
+                if (items.length > 0) {
+                  dayMeals.push(items);
+                  mealCount++;
+                  items.forEach(it => { cubeCount += it.qty; });
+                }
+              }
+            }
+            if (dayMeals.length > 0) {
+              parsedMeals[dateStr] = dayMeals;
+              if (samples.length < 2) {
+                const firstMealTxt = dayMeals[0].map(it => it.qty > 1 ? `${it.name}×${it.qty}` : it.name).join(', ');
+                samples.push(`${dateStr}: ${firstMealTxt}`);
+              }
+            }
+          });
+
+          const dayCount = Object.keys(parsedMeals).length;
+          const previewBox = document.getElementById('meals-preview-box');
+          const applyBtn = document.getElementById('btn-apply-meals-csv');
+
+          if (dayCount === 0) {
+            state.pendingMealsCsv = null;
+            previewBox.classList.remove('hidden');
+            document.getElementById('meals-preview-stats').textContent = '유효한 식단 데이터를 찾지 못했습니다.';
+            document.getElementById('meals-preview-sample').textContent = '첫 번째 열이 YYYY-MM-DD 형식의 날짜인지 확인해주세요.';
+            applyBtn.disabled = true;
+            return;
+          }
+
+          state.pendingMealsCsv = parsedMeals;
+          previewBox.classList.remove('hidden');
+          document.getElementById('meals-preview-stats').textContent = `인식 완료: ${dayCount}일 / 총 ${mealCount}끼 / 총 ${cubeCount}큐브`;
+          document.getElementById('meals-preview-sample').textContent = `예시: ${samples.join(' | ')}`;
+          applyBtn.disabled = false;
+        });
+      }
+
+      function handleInvCsvFile(file) {
+        if (!file) return;
+        readCsvFileWithEncoding(file, text => {
+          const rows = parseCsvLines(text);
+          const entries = [];
+          const nameSet = new Set();
+          let cubeCount = 0;
+
+          rows.forEach((cols, idx) => {
+            if (cols.length < 2) return;
+            const name = cols[0].trim();
+            const qty = parseInt(cols[1], 10);
+            if (idx === 0 && (isNaN(qty) || name === '재료명')) return;
+            if (!name || isNaN(qty) || qty <= 0) return;
+
+            const madeDate = normalizeDateStr(cols[2] || '');
+            entries.push({ name, qty, madeDate });
+            nameSet.add(name);
+            cubeCount += qty;
+          });
+
+          const previewBox = document.getElementById('inv-preview-box');
+          const applyBtn = document.getElementById('btn-apply-inv-csv');
+
+          if (entries.length === 0) {
+            state.pendingInvCsv = null;
+            previewBox.classList.remove('hidden');
+            document.getElementById('inv-preview-stats').textContent = '유효한 재고 데이터를 찾지 못했습니다.';
+            document.getElementById('inv-preview-sample').textContent = '형식: 재료명, 수량, 만든날짜(선택)';
+            applyBtn.disabled = true;
+            return;
+          }
+
+          state.pendingInvCsv = entries;
+          previewBox.classList.remove('hidden');
+          document.getElementById('inv-preview-stats').textContent = `인식 완료: ${nameSet.size}종 / ${entries.length}개 배치 / 총 ${cubeCount}큐브`;
+          const ex = entries.slice(0, 3).map(e => `${e.name} ${e.qty}개(${e.madeDate})`).join(', ');
+          document.getElementById('inv-preview-sample').textContent = `예시: ${ex}`;
+          applyBtn.disabled = false;
+        });
+      }
+
+      function downloadCsvFile(filename, content) {
+        const blob = new Blob(['\uFEFF' + content], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      function exportMealsCsv() {
+        const lines = ['날짜,아침,점심,저녁'];
+        Object.keys(state.meals).sort().forEach(dateStr => {
+          const dayMeals = state.meals[dateStr] || [];
+          const cols = [0, 1, 2].map(i => {
+            const m = dayMeals[i] || [];
+            const txt = m.map(it => it.qty > 1 ? `${it.name}*${it.qty}` : it.name).join(', ');
+            return `"${txt.replace(/"/g, '""')}"`;
+          });
+          lines.push(`${dateStr},${cols.join(',')}`);
+        });
+        downloadCsvFile(`맘마노트_식단표_${getTodayStr()}.csv`, lines.join('\r\n'));
+        showToast('현재 식단표를 CSV로 내보냈습니다.');
+      }
+
+      function downloadMealsSample() {
+        const today = getTodayStr();
+        const lines = [
+          '날짜,아침,점심,저녁',
+          `${today},"쌀*2, 소고기*2, 청경채, 당근","쌀*2, 닭고기, 애호박, 양파",""`,
+          `${addDays(today, 1)},"쌀*2, 달걀, 브로콜리, 단호박*2","쌀*2, 소고기*2, 시금치, 무",""`,
+          `${addDays(today, 2)},"쌀*2, 대구살, 애호박, 당근","쌀*2, 두부, 청경채, 양파","오트밀, 사과, 고구마"`
+        ];
+        downloadCsvFile('맘마노트_식단_샘플.csv', lines.join('\r\n'));
+        showToast('식단 샘플 CSV를 다운로드했습니다.');
+      }
+
+      function exportInvCsv() {
+        const lines = ['재료명,수량,만든날짜'];
+        Object.keys(state.inventory).sort((a, b) => a.localeCompare(b, 'ko')).forEach(name => {
+          const batches = state.inventory[name] || [];
+          batches.forEach(b => {
+            lines.push(`"${name.replace(/"/g, '""')}",${b.qty},${b.madeDate}`);
+          });
+        });
+        downloadCsvFile(`맘마노트_재고_${getTodayStr()}.csv`, lines.join('\r\n'));
+        showToast('현재 재고를 CSV로 내보냈습니다.');
+      }
+
+      function downloadInvSample() {
+        const today = getTodayStr();
+        const lines = [
+          '재료명,수량,만든날짜',
+          `쌀,10,${addDays(today, -2)}`,
+          `소고기,6,${addDays(today, -3)}`,
+          `당근,4,${addDays(today, -15)}`,
+          `청경채,5,${today}`
+        ];
+        downloadCsvFile('맘마노트_재고_샘플.csv', lines.join('\r\n'));
+        showToast('재고 샘플 CSV를 다운로드했습니다.');
+      }
+
+      /* =========================================
+         8. 모달 & 토스트 제어
+         ========================================= */
+      function openModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('hidden');
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      }
+
+      function switchCsvTab(tab) {
+        const isMeals = tab === 'meals';
+        document.getElementById('csv-tab-meals').classList.toggle('active', isMeals);
+        document.getElementById('csv-tab-inventory').classList.toggle('active', !isMeals);
+        document.getElementById('csv-panel-meals').classList.toggle('hidden', !isMeals);
+        document.getElementById('csv-panel-inventory').classList.toggle('hidden', isMeals);
+      }
+
+      function setInvImportMode(mode) {
+        state.invImportMode = mode === 'replace' ? 'replace' : 'merge';
+        document.getElementById('inv-mode-merge').classList.toggle('active', state.invImportMode === 'merge');
+        document.getElementById('inv-mode-replace').classList.toggle('active', state.invImportMode === 'replace');
+      }
+
+      function openStockModal(prefillName) {
+        const titleEl = document.getElementById('stock-modal-title');
+        const nameEl = document.getElementById('stock-name-input');
+        const qtyEl = document.getElementById('stock-qty-input');
+        const dateEl = document.getElementById('stock-date-input');
+
+        titleEl.textContent = prefillName ? `${prefillName} 재고 추가` : '새 재고 등록';
+        nameEl.value = prefillName || '';
+        qtyEl.value = '3';
+        dateEl.value = getTodayStr();
+        openModal('stock-modal');
+        setTimeout(() => {
+          if (prefillName) qtyEl.focus();
+          else nameEl.focus();
+        }, 50);
+      }
+
+      function showToast(message, undoKey) {
+        const wrap = document.getElementById('toast-wrap');
+        const msgEl = document.getElementById('toast-message');
+        const undoBtn = document.getElementById('toast-undo-btn');
+
+        msgEl.textContent = message;
+        state.lastUndoKey = undoKey || null;
+        undoBtn.classList.toggle('hidden', !undoKey);
+        wrap.classList.remove('hidden');
+
+        if (state.toastTimer) clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(() => {
+          wrap.classList.add('hidden');
+          state.lastUndoKey = null;
+        }, 4500);
+      }
+
+      /* =========================================
+         9. 이벤트 위임 및 초기화
+         ========================================= */
+      function bindEvents() {
+        document.addEventListener('click', function (e) {
+          const target = e.target.closest('[data-action]');
+          if (!target) return;
+
+          const action = target.getAttribute('data-action');
+
+          if (action === 'close-backdrop') {
+            if (e.target === target) {
+              closeModal(target.getAttribute('data-modal'));
+            }
+            return;
+          }
+
+          if (action === 'close-modal') {
+            closeModal(target.getAttribute('data-modal'));
+            return;
+          }
+
+          if (action === 'switch-main-tab') {
+            state.mainTab = target.getAttribute('data-tab');
+            renderHeader();
+            return;
+          }
+
+          if (action === 'set-view-days') {
+            const days = parseInt(target.getAttribute('data-days'), 10);
+            if (days === 7 || days === 14 || days === 21) {
+              state.viewDays = days;
+              Storage.set(KEYS.VIEW_DAYS, String(days));
+              renderHeader();
+              renderWeeklyView();
+            }
+            return;
+          }
+
+          if (action === 'open-csv-modal') {
+            switchCsvTab(state.mainTab === 'inventory' ? 'inventory' : 'meals');
+            openModal('csv-modal');
+            return;
+          }
+
+          if (action === 'switch-csv-tab') {
+            switchCsvTab(target.getAttribute('data-csv-tab'));
+            return;
+          }
+
+          if (action === 'set-inv-import-mode') {
+            setInvImportMode(target.getAttribute('data-mode'));
+            return;
+          }
+
+          if (action === 'feed-meal') {
+            const dateStr = target.getAttribute('data-date');
+            const idx = parseInt(target.getAttribute('data-idx'), 10);
+            markMealFed(dateStr, idx);
+            return;
+          }
+
+          if (action === 'undo-meal') {
+            undoMealFed(target.getAttribute('data-key'));
+            return;
+          }
+
+          if (action === 'toast-undo') {
+            if (state.lastUndoKey) {
+              const k = state.lastUndoKey;
+              state.lastUndoKey = null;
+              document.getElementById('toast-wrap').classList.add('hidden');
+              undoMealFed(k);
+            }
+            return;
+          }
+
+          if (action === 'set-inv-filter') {
+            state.invFilter = target.getAttribute('data-filter');
+            renderInventoryView();
+            return;
+          }
+
+          if (action === 'open-stock-modal') {
+            openStockModal(target.getAttribute('data-name') || '');
+            return;
+          }
+
+          if (action === 'adj-batch') {
+            const name = target.getAttribute('data-name');
+            const date = target.getAttribute('data-date');
+            const delta = parseInt(target.getAttribute('data-delta'), 10);
+            adjustBatchQty(name, date, delta);
+            return;
+          }
+
+          if (action === 'del-batch') {
+            deleteBatch(target.getAttribute('data-name'), target.getAttribute('data-date'));
+            return;
+          }
+
+          if (action === 'trigger-file') {
+            const input = document.getElementById(target.getAttribute('data-target'));
+            if (input) input.click();
+            return;
+          }
+
+          if (action === 'download-meals-sample') {
+            downloadMealsSample();
+            return;
+          }
+
+          if (action === 'export-meals-csv') {
+            exportMealsCsv();
+            return;
+          }
+
+          if (action === 'apply-meals-csv') {
+            if (!state.pendingMealsCsv) return;
+            Object.assign(state.meals, state.pendingMealsCsv);
+            state.pendingMealsCsv = null;
+            document.getElementById('meals-preview-box').classList.add('hidden');
+            document.getElementById('btn-apply-meals-csv').disabled = true;
+            document.getElementById('meals-file-input').value = '';
+            saveAllData();
+            renderAll();
+            closeModal('csv-modal');
+            showToast('식단표 CSV가 적용되었습니다.');
+            return;
+          }
+
+          if (action === 'download-inv-sample') {
+            downloadInvSample();
+            return;
+          }
+
+          if (action === 'export-inv-csv') {
+            exportInvCsv();
+            return;
+          }
+
+          if (action === 'apply-inv-csv') {
+            if (!state.pendingInvCsv) return;
+            if (state.invImportMode === 'replace') {
+              state.inventory = {};
+            }
+            state.pendingInvCsv.forEach(entry => {
+              addStockBatch(entry.name, entry.madeDate, entry.qty);
+            });
+            state.pendingInvCsv = null;
+            document.getElementById('inv-preview-box').classList.add('hidden');
+            document.getElementById('btn-apply-inv-csv').disabled = true;
+            document.getElementById('inv-file-input').value = '';
+            saveAllData();
+            renderAll();
+            closeModal('csv-modal');
+            showToast(state.invImportMode === 'replace' ? '재고가 덮어쓰기 적용되었습니다.' : '재고가 합쳐져 적용되었습니다.');
+          }
+        });
+
+        const searchInput = document.getElementById('inv-search-input');
+        if (searchInput) {
+          searchInput.addEventListener('input', function (e) {
+            state.searchQuery = e.target.value;
+            renderInventoryView();
+          });
+        }
+
+        const stockForm = document.getElementById('stock-form');
+        if (stockForm) {
+          stockForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const name = document.getElementById('stock-name-input').value.trim();
+            const qty = parseInt(document.getElementById('stock-qty-input').value, 10) || 1;
+            const madeDate = document.getElementById('stock-date-input').value || getTodayStr();
+            if (!name) return;
+
+            addStockBatch(name, madeDate, qty);
+            saveAllData();
+            renderAll();
+            closeModal('stock-modal');
+            showToast(`${name} ${qty}개 (${madeDate}) 재고가 등록되었습니다.`);
+          });
+        }
+
+        const mealsInput = document.getElementById('meals-file-input');
+        if (mealsInput) {
+          mealsInput.addEventListener('change', function (e) {
+            if (e.target.files && e.target.files[0]) {
+              handleMealsCsvFile(e.target.files[0]);
+            }
+          });
+        }
+
+        const invInput = document.getElementById('inv-file-input');
+        if (invInput) {
+          invInput.addEventListener('change', function (e) {
+            if (e.target.files && e.target.files[0]) {
+              handleInvCsvFile(e.target.files[0]);
+            }
+          });
+        }
+
+        function setupDropzone(zoneId, handler) {
+          const zone = document.getElementById(zoneId);
+          if (!zone) return;
+          ['dragenter', 'dragover'].forEach(evt => {
+            zone.addEventListener(evt, function (e) {
+              e.preventDefault();
+              e.stopPropagation();
+              zone.classList.add('dragover');
+            });
+          });
+          ['dragleave', 'drop'].forEach(evt => {
+            zone.addEventListener(evt, function (e) {
+              e.preventDefault();
+              e.stopPropagation();
+              zone.classList.remove('dragover');
+            });
+          });
+          zone.addEventListener('drop', function (e) {
+            const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+            if (file) handler(file);
+          });
+        }
+
+        setupDropzone('meals-dropzone', handleMealsCsvFile);
+        setupDropzone('inv-dropzone', handleInvCsvFile);
+      }
+
+      let initialized = false;
+      function initApp() {
+        if (initialized) return;
+        initialized = true;
+        loadAllData();
+        bindEvents();
+        renderAll();
+      }
+
+      if (document.readyState !== 'loading') {
+        initApp();
+      } else {
+        document.addEventListener('DOMContentLoaded', initApp);
+      }
+    })();
+  </script>
+</body>
+</html>
