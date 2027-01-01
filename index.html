@@ -1,0 +1,1735 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>맘마노트 - 아기 이유식 식단 & 큐브 재고 관리</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans KR & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans KR"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        ivory: {
+                            50: '#FDFCFA',
+                            100: '#FAF8F4',
+                            200: '#EFEAE2',
+                            300: '#E2DBD0',
+                        },
+                        sage: {
+                            50: '#F2F7F4',
+                            100: '#E2EFE8',
+                            200: '#CBD9D0',
+                            500: '#5D826D',
+                            600: '#4C6E5B',
+                            700: '#3B5747',
+                        },
+                        peach: {
+                            50: '#FDF4F1',
+                            100: '#FBE6DE',
+                            200: '#F5CBB9',
+                            500: '#E07A5F',
+                            600: '#CC654A',
+                            700: '#A84E36',
+                        },
+                        warmgray: {
+                            500: '#847E78',
+                            600: '#6B6661',
+                            700: '#4E4A46',
+                            800: '#33302D',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        *, *::before, *::after {
+            word-break: keep-all;
+            overflow-wrap: break-word;
+            box-sizing: border-box;
+        }
+        html, body {
+            background-color: #FAF8F4;
+            color: #33302D;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FAF8F4;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D6CFC7;
+            border-radius: 9999px;
+        }
+        .fade-in {
+            animation: fadeIn 0.2s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans selection:bg-sage-200 selection:text-sage-700">
+
+    <!-- 상단 헤더 -->
+    <header class="sticky top-0 z-30 bg-ivory-50/95 backdrop-blur-md border-b border-ivory-200 shadow-xs">
+        <div class="max-w-[1024px] mx-auto px-4 sm:px-6 py-3 sm:py-4 space-y-3">
+            <!-- 1행: 로고 + 우상단 정사각형 CSV 관리 버튼 -->
+            <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-10 h-10 rounded-2xl bg-sage-100 text-sage-600 flex items-center justify-center shrink-0 shadow-inner">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h1 class="text-lg sm:text-xl font-bold text-warmgray-800 tracking-tight whitespace-nowrap">맘마노트</h1>
+                            <span id="today-badge" class="text-[11px] font-semibold bg-ivory-200 text-warmgray-700 px-2 py-0.5 rounded-full whitespace-nowrap shrink-0"></span>
+                        </div>
+                        <p class="text-xs text-warmgray-600 mt-0.5">아기 이유식 식단 &amp; 큐브 재고 관리</p>
+                    </div>
+                </div>
+
+                <!-- 우상단 정사각형 CSV 버튼 (단일 진입점) -->
+                <button type="button" id="open-csv-modal-btn" title="CSV 관리" aria-label="CSV 관리" class="w-12 h-12 bg-sage-500 hover:bg-sage-600 text-white rounded-2xl shadow-xs transition flex flex-col items-center justify-center gap-0.5 shrink-0 active:scale-95">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                    <span class="text-[10px] font-bold leading-none tracking-tight whitespace-nowrap">CSV</span>
+                </button>
+            </div>
+
+            <!-- 2행: 메인 탭 네비게이션 -->
+            <nav class="grid grid-cols-2 bg-ivory-200/80 p-1 rounded-2xl gap-1" role="tablist">
+                <button type="button" id="tab-weekly" data-tab="weekly" class="tab-btn min-h-[44px] px-3 py-2 rounded-xl text-sm font-bold transition-all duration-200 flex items-center justify-center gap-2 whitespace-nowrap shrink-0">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    <span>식단표 (7일)</span>
+                </button>
+                <button type="button" id="tab-inventory" data-tab="inventory" class="tab-btn min-h-[44px] px-3 py-2 rounded-xl text-sm font-bold transition-all duration-200 flex items-center justify-center gap-2 whitespace-nowrap shrink-0">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                    <span>재고 관리</span>
+                    <span id="nav-shortage-badge" class="hidden px-2 py-0.5 text-[11px] font-bold bg-peach-500 text-white rounded-full whitespace-nowrap shrink-0">0</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 메인 컨텐츠 -->
+    <main class="flex-1 max-w-[1024px] w-full mx-auto px-4 sm:px-6 py-5 sm:py-7">
+
+        <!-- 1. 식단표 (7일) 뷰 -->
+        <section id="view-weekly" class="view-section fade-in space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold text-warmgray-800">오늘부터 7일간의 식단표</h2>
+                    <p class="text-xs sm:text-sm text-warmgray-600 mt-0.5">먹었어요를 누르면 오래된 큐브부터 자동 차감되며, 언제든 되돌릴 수 있어요.</p>
+                </div>
+                <div class="flex items-center gap-3 text-xs font-medium bg-white px-3.5 py-2 rounded-2xl border border-ivory-200 shadow-xs self-start sm:self-auto whitespace-nowrap shrink-0">
+                    <span class="flex items-center gap-1.5 text-sage-700">
+                        <span class="w-2.5 h-2.5 rounded-full bg-sage-500 shrink-0"></span> 재고 충분
+                    </span>
+                    <span class="flex items-center gap-1.5 text-peach-600">
+                        <span class="w-2.5 h-2.5 rounded-full bg-peach-500 shrink-0"></span> 재고 부족
+                    </span>
+                </div>
+            </div>
+
+            <!-- 7일간 식단 카드 그리드 -->
+            <div id="weekly-cards-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- 2. 재고 관리 뷰 -->
+        <section id="view-inventory" class="view-section hidden fade-in">
+            <!-- 요약 카드 3열 -->
+            <div class="grid grid-cols-3 gap-2.5 sm:gap-4 w-full mb-5 sm:mb-6">
+                <div class="bg-white p-3 sm:p-4 rounded-2xl sm:rounded-3xl border border-ivory-200 shadow-xs text-center min-w-0">
+                    <p class="text-[11px] sm:text-xs font-semibold text-warmgray-600 whitespace-nowrap">관리 재료</p>
+                    <p class="text-lg sm:text-2xl font-bold text-warmgray-800 mt-1 whitespace-nowrap"><span id="stat-total-ing">0</span><span class="text-xs sm:text-sm font-normal text-warmgray-500 ml-0.5">종</span></p>
+                </div>
+                <div class="bg-white p-3 sm:p-4 rounded-2xl sm:rounded-3xl border border-peach-200/80 shadow-xs text-center min-w-0">
+                    <p class="text-[11px] sm:text-xs font-semibold text-peach-600 whitespace-nowrap">2주 부족</p>
+                    <p class="text-lg sm:text-2xl font-bold text-peach-600 mt-1 whitespace-nowrap"><span id="stat-shortage-ing">0</span><span class="text-xs sm:text-sm font-normal text-peach-500/80 ml-0.5">종</span></p>
+                </div>
+                <div class="bg-white p-3 sm:p-4 rounded-2xl sm:rounded-3xl border border-amber-200/80 shadow-xs text-center min-w-0">
+                    <p class="text-[11px] sm:text-xs font-semibold text-amber-700 whitespace-nowrap">보관 주의</p>
+                    <p class="text-lg sm:text-2xl font-bold text-amber-600 mt-1 whitespace-nowrap"><span id="stat-expired-batch">0</span><span class="text-xs sm:text-sm font-normal text-amber-600/80 ml-0.5">건</span></p>
+                </div>
+            </div>
+
+            <!-- 검색 및 새 재고 등록 툴바 -->
+            <div class="bg-white p-4 rounded-3xl border border-ivory-200 shadow-xs w-full mb-5 sm:mb-6">
+                <div class="flex flex-col sm:flex-row sm:items-center gap-3 w-full min-w-0">
+                    <div class="relative w-full sm:flex-1 min-w-0">
+                        <svg class="w-4 h-4 text-warmgray-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                        <input type="text" id="inv-search" placeholder="재료 검색..." class="w-full pl-10 pr-4 py-2.5 min-h-[42px] bg-ivory-50 border border-[#cbd9d0] rounded-2xl text-sm transition focus:outline-none focus:border-[#5D826D] focus:ring-2 focus:ring-[#5D826D]/15">
+                    </div>
+                    <button type="button" id="open-add-stock-btn" class="w-full sm:w-auto px-4 py-2.5 min-h-[42px] bg-sage-500 hover:bg-sage-600 active:scale-95 text-white text-sm font-semibold rounded-2xl shadow-xs transition flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                        <span>새 재고 등록</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 필터 버튼 그룹 -->
+            <div id="inv-filter-group" class="flex flex-wrap items-center gap-2 w-full mb-5 sm:mb-6">
+                <button type="button" id="filter-all" data-filter="all" class="inv-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-sage-500 text-white shadow-xs transition whitespace-nowrap shrink-0">전체</button>
+                <button type="button" id="filter-shortage" data-filter="shortage" class="inv-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-ivory-100 text-warmgray-700 hover:bg-ivory-200 transition whitespace-nowrap shrink-0">부족한 재료</button>
+                <button type="button" id="filter-expired" data-filter="expired" class="inv-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-ivory-100 text-warmgray-700 hover:bg-ivory-200 transition whitespace-nowrap shrink-0">보관 주의</button>
+            </div>
+
+            <!-- 재고 카드 그리드 -->
+            <div id="inventory-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full"></div>
+        </section>
+    </main>
+
+    <!-- 1. 새 재고 등록 모달 -->
+    <div id="add-stock-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-warmgray-800/45 backdrop-blur-xs">
+        <div class="bg-white w-full max-w-md rounded-3xl shadow-xl border border-ivory-200 overflow-hidden fade-in">
+            <div class="px-5 py-4 bg-ivory-50 border-b border-ivory-200 flex items-center justify-between">
+                <h3 class="text-base sm:text-lg font-bold text-warmgray-800 whitespace-nowrap">새 큐브 재고 등록</h3>
+                <button type="button" id="close-add-stock-x" class="p-1.5 text-warmgray-600 hover:bg-ivory-200 rounded-xl transition" aria-label="닫기">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <form id="add-stock-form" class="p-5 space-y-4">
+                <div>
+                    <label for="modal-ing-name" class="block text-xs font-bold text-warmgray-700 mb-1.5">재료명</label>
+                    <input type="text" id="modal-ing-name" list="ingredient-datalist" required placeholder="예: 소고기, 청경채, 당근" class="w-full px-3.5 py-2.5 min-h-[42px] bg-ivory-50 border border-ivory-200 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-sage-500/30 focus:border-sage-500">
+                    <datalist id="ingredient-datalist"></datalist>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="modal-ing-qty" class="block text-xs font-bold text-warmgray-700 mb-1.5">수량 (큐브)</label>
+                        <input type="number" id="modal-ing-qty" min="1" max="999" value="6" required class="w-full px-3.5 py-2.5 min-h-[42px] bg-ivory-50 border border-ivory-200 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-sage-500/30 focus:border-sage-500">
+                    </div>
+                    <div>
+                        <label for="modal-ing-date" class="block text-xs font-bold text-warmgray-700 mb-1.5">만든 날짜</label>
+                        <input type="date" id="modal-ing-date" required class="w-full px-3.5 py-2.5 min-h-[42px] bg-ivory-50 border border-ivory-200 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-sage-500/30 focus:border-sage-500">
+                    </div>
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="button" id="cancel-add-stock-btn" class="flex-1 py-2.5 min-h-[42px] bg-ivory-100 hover:bg-ivory-200 text-warmgray-700 text-sm font-semibold rounded-2xl transition whitespace-nowrap">취소</button>
+                    <button type="submit" class="flex-1 py-2.5 min-h-[42px] bg-sage-500 hover:bg-sage-600 text-white text-sm font-bold rounded-2xl shadow-xs transition whitespace-nowrap">등록하기</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. CSV 통합 관리 모달 -->
+    <div id="csv-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-warmgray-800/45 backdrop-blur-xs">
+        <div class="bg-white w-full max-w-lg max-h-[90vh] flex flex-col rounded-3xl shadow-xl border border-ivory-200 overflow-hidden fade-in">
+            <div class="px-5 py-4 bg-ivory-50 border-b border-ivory-200 flex items-center justify-between shrink-0">
+                <h3 class="text-base sm:text-lg font-bold text-warmgray-800 whitespace-nowrap">CSV 데이터 관리</h3>
+                <button type="button" id="close-csv-modal-x" class="p-1.5 text-warmgray-600 hover:bg-ivory-200 rounded-xl transition" aria-label="닫기">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- 모달 내부 탭 -->
+            <div class="px-5 pt-4 shrink-0">
+                <div class="grid grid-cols-2 bg-ivory-200/80 p-1 rounded-2xl gap-1">
+                    <button type="button" id="csv-tab-meals" data-csv-tab="meals" class="min-h-[40px] px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap">식단표 CSV</button>
+                    <button type="button" id="csv-tab-inventory" data-csv-tab="inventory" class="min-h-[40px] px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap">재고 CSV</button>
+                </div>
+            </div>
+
+            <!-- 탭 1: 식단표 CSV -->
+            <div id="csv-panel-meals" class="p-5 space-y-4 overflow-y-auto">
+                <div class="bg-sage-50 border border-sage-200/80 rounded-2xl p-3.5 text-xs text-sage-700 space-y-1.5">
+                    <p class="font-bold">식단표 CSV 안내 (UTF-8 / 엑셀 EUC-KR 자동 인식)</p>
+                    <p>• 헤더: <code class="bg-white px-1.5 py-0.5 rounded font-mono">날짜,1끼,2끼,3끼</code></p>
+                    <p>• 구분자: 쉼표(<code>,</code>), 슬래시(<code>/</code>), 플러스(<code>+</code>), 세미콜론(<code>;</code>)</p>
+                    <p>• 다중 큐브: <code class="bg-white px-1.5 py-0.5 rounded font-mono">쌀*2</code>, <code class="bg-white px-1.5 py-0.5 rounded font-mono">소고기(2)</code>, <code class="bg-white px-1.5 py-0.5 rounded font-mono">당근 2개</code>, <code class="bg-white px-1.5 py-0.5 rounded font-mono">쌀:2</code>, <code class="bg-white px-1.5 py-0.5 rounded font-mono">쌀x2</code> (중복 기재 시 자동 합산)</p>
+                </div>
+
+                <!-- 식단표 드롭존 -->
+                <div id="csv-dropzone" class="border-2 border-dashed border-sage-200 hover:border-sage-500 bg-ivory-50/60 rounded-2xl p-6 text-center transition cursor-pointer">
+                    <input type="file" id="csv-file-input" accept=".csv,text/csv" class="hidden">
+                    <div class="w-12 h-12 mx-auto rounded-2xl bg-sage-100 text-sage-600 flex items-center justify-center mb-2.5">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                    </div>
+                    <p class="text-sm font-bold text-warmgray-800">클릭하거나 식단표 CSV 파일을 끌어다 놓으세요</p>
+                    <p class="text-xs text-warmgray-500 mt-1">파일을 선택하면 적용 전 미리보기를 확인할 수 있어요.</p>
+                </div>
+
+                <!-- 식단표 미리보기 -->
+                <div id="meals-csv-preview" class="hidden bg-ivory-50 border border-sage-200 rounded-2xl p-3.5 space-y-2.5 fade-in">
+                    <div class="flex items-center justify-between gap-2">
+                        <p class="text-xs font-bold text-sage-700 whitespace-nowrap">식단표 업로드 미리보기</p>
+                        <button type="button" id="clear-meals-preview-btn" class="text-[11px] font-semibold text-warmgray-500 hover:text-warmgray-800 whitespace-nowrap">취소</button>
+                    </div>
+                    <div id="meals-csv-preview-summary" class="text-xs text-warmgray-700 leading-relaxed space-y-1.5"></div>
+                    <button type="button" id="apply-meals-csv-btn" class="w-full py-2.5 min-h-[42px] bg-sage-500 hover:bg-sage-600 active:scale-95 text-white text-sm font-bold rounded-xl shadow-xs transition whitespace-nowrap">
+                        식단표에 적용하기 (기존 식단 교체)
+                    </button>
+                </div>
+
+                <!-- 하단 식단표 유틸 -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-ivory-200">
+                    <button type="button" id="download-sample-meals-btn" class="px-3.5 py-2 bg-ivory-100 hover:bg-ivory-200 text-warmgray-700 text-xs font-semibold rounded-xl transition whitespace-nowrap">
+                        식단 샘플 다운로드
+                    </button>
+                    <button type="button" id="export-meals-btn" class="px-3.5 py-2 bg-sage-50 hover:bg-sage-100 text-sage-700 border border-sage-200 text-xs font-semibold rounded-xl transition whitespace-nowrap">
+                        현재 식단 CSV 내보내기
+                    </button>
+                </div>
+            </div>
+
+            <!-- 탭 2: 재고 CSV -->
+            <div id="csv-panel-inventory" class="hidden p-5 space-y-4 overflow-y-auto">
+                <div class="bg-sage-50 border border-sage-200/80 rounded-2xl p-3.5 text-xs text-sage-700 space-y-1.5">
+                    <p class="font-bold">재고 CSV 안내 (UTF-8 / 엑셀 EUC-KR 자동 인식)</p>
+                    <p>• 헤더: <code class="bg-white px-1.5 py-0.5 rounded font-mono">재료명,수량,만든날짜</code></p>
+                    <p>• 날짜 형식: <code class="bg-white px-1.5 py-0.5 rounded font-mono">YYYY-MM-DD</code>, <code class="bg-white px-1.5 py-0.5 rounded font-mono">YYYY.MM.DD</code>, <code class="bg-white px-1.5 py-0.5 rounded font-mono">YYYY/MM/DD</code> (빈 칸은 오늘 날짜)</p>
+                </div>
+
+                <!-- 가져오기 방식 선택 -->
+                <div class="flex items-center gap-4 bg-ivory-50 px-3.5 py-2.5 rounded-2xl border border-ivory-200 text-xs font-semibold text-warmgray-700">
+                    <label class="flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
+                        <input type="radio" name="inv-import-mode" value="merge" checked class="accent-sage-500">
+                        <span>기존 재고에 합치기</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
+                        <input type="radio" name="inv-import-mode" value="overwrite" class="accent-peach-500">
+                        <span>기존 재고 덮어쓰기</span>
+                    </label>
+                </div>
+
+                <!-- 재고 드롭존 -->
+                <div id="inv-csv-dropzone" class="border-2 border-dashed border-sage-200 hover:border-sage-500 bg-ivory-50/60 rounded-2xl p-6 text-center transition cursor-pointer">
+                    <input type="file" id="inv-csv-file-input" accept=".csv,text/csv" class="hidden">
+                    <div class="w-12 h-12 mx-auto rounded-2xl bg-sage-100 text-sage-600 flex items-center justify-center mb-2.5">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                    </div>
+                    <p class="text-sm font-bold text-warmgray-800">클릭하거나 재고 CSV 파일을 끌어다 놓으세요</p>
+                    <p class="text-xs text-warmgray-500 mt-1">파일을 선택하면 적용 전 미리보기를 확인할 수 있어요.</p>
+                </div>
+
+                <!-- 재고 미리보기 -->
+                <div id="inv-csv-preview" class="hidden bg-ivory-50 border border-sage-200 rounded-2xl p-3.5 space-y-2.5 fade-in">
+                    <div class="flex items-center justify-between gap-2">
+                        <p class="text-xs font-bold text-sage-700 whitespace-nowrap">재고 업로드 미리보기</p>
+                        <button type="button" id="clear-inv-preview-btn" class="text-[11px] font-semibold text-warmgray-500 hover:text-warmgray-800 whitespace-nowrap">취소</button>
+                    </div>
+                    <div id="inv-csv-preview-summary" class="text-xs text-warmgray-700 leading-relaxed"></div>
+                    <button type="button" id="apply-inv-csv-btn" class="w-full py-2.5 min-h-[42px] bg-sage-500 hover:bg-sage-600 active:scale-95 text-white text-sm font-bold rounded-xl shadow-xs transition whitespace-nowrap">
+                        재고에 적용하기
+                    </button>
+                </div>
+
+                <!-- 하단 재고 유틸 -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-ivory-200">
+                    <button type="button" id="download-sample-inv-btn" class="px-3.5 py-2 bg-ivory-100 hover:bg-ivory-200 text-warmgray-700 text-xs font-semibold rounded-xl transition whitespace-nowrap">
+                        재고 샘플 다운로드
+                    </button>
+                    <button type="button" id="export-inv-btn" class="px-3.5 py-2 bg-sage-50 hover:bg-sage-100 text-sage-700 border border-sage-200 text-xs font-semibold rounded-xl transition whitespace-nowrap">
+                        현재 재고 CSV 내보내기
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 토스트 알림 컨테이너 -->
+    <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none w-[92%] max-w-md"></div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            /* ==========================================================================
+               1. 상수 및 상태
+               ========================================================================== */
+            const STORAGE_KEYS = {
+                MEALS: 'mammanote_meals_v2',
+                INVENTORY: 'mammanote_inventory_v2',
+                FED: 'mammanote_fed_v2'
+            };
+
+            const MEAL_LABELS = ['1끼 (아침)', '2끼 (점심)', '3끼 (저녁)'];
+
+            const state = {
+                currentTab: 'weekly',
+                invFilter: 'all', // 'all' | 'shortage' | 'expired'
+                meals: {},        // { 'YYYY-MM-DD': [ [{ name, qty }], [], [] ] }
+                inventory: {},    // { '소고기': [ { id, date, qty } ] }
+                fedMeals: {}      // { 'YYYY-MM-DD_0': { fedAt, deductions: [{ name, madeDate, qty }] } }
+            };
+
+            let pendingMealsCSVData = null;
+            let pendingInvCSVData = null;
+
+            /* ==========================================================================
+               2. 유틸리티 (날짜, ID, 이스케이프)
+               ========================================================================== */
+            function formatDate(dateObj) {
+                const y = dateObj.getFullYear();
+                const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+                const d = String(dateObj.getDate()).padStart(2, '0');
+                return `${y}-${m}-${d}`;
+            }
+
+            function getTodayStr() {
+                return formatDate(new Date());
+            }
+
+            function addDays(dateStr, days) {
+                const parts = String(dateStr || '').split('-').map(Number);
+                if (parts.length !== 3 || parts.some(isNaN)) return getTodayStr();
+                const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+                dt.setDate(dt.getDate() + days);
+                return formatDate(dt);
+            }
+
+            function diffDays(fromDateStr, toDateStr) {
+                const p1 = String(fromDateStr || '').split('-').map(Number);
+                const p2 = String(toDateStr || '').split('-').map(Number);
+                if (p1.length !== 3 || p2.length !== 3 || p1.some(isNaN) || p2.some(isNaN)) return 0;
+                const dt1 = new Date(p1[0], p1[1] - 1, p1[2]);
+                const dt2 = new Date(p2[0], p2[1] - 1, p2[2]);
+                return Math.round((dt2 - dt1) / (1000 * 60 * 60 * 24));
+            }
+
+            function getKoreanDayOfWeek(dateStr) {
+                const days = ['일', '월', '화', '수', '목', '금', '토'];
+                const parts = String(dateStr || '').split('-').map(Number);
+                if (parts.length !== 3 || parts.some(isNaN)) return '';
+                return days[new Date(parts[0], parts[1] - 1, parts[2]).getDay()] || '';
+            }
+
+            function formatKoreanDate(dateStr) {
+                const parts = String(dateStr || '').split('-').map(Number);
+                if (parts.length !== 3 || parts.some(isNaN)) return String(dateStr || '');
+                return `${parts[1]}월 ${parts[2]}일 (${getKoreanDayOfWeek(dateStr)})`;
+            }
+
+            function generateId() {
+                return 'b_' + Date.now().toString(36) + '_' + Math.random().toString(36).substring(2, 7);
+            }
+
+            function escapeHtml(str) {
+                return String(str ?? '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function normalizeDateStr(raw) {
+                const trimmed = String(raw || '').trim();
+                if (!trimmed) return null;
+                const match = trimmed.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})$/);
+                if (!match) return null;
+                const y = match[1];
+                const m = String(parseInt(match[2], 10)).padStart(2, '0');
+                const d = String(parseInt(match[3], 10)).padStart(2, '0');
+                return `${y}-${m}-${d}`;
+            }
+
+            /* ==========================================================================
+               3. 재료 파싱 & 정규화 (다중 수량 + 하위 호환성)
+               ========================================================================== */
+            function parseIngredientToken(rawToken) {
+                const token = String(rawToken || '').trim();
+                if (!token) return { name: '', qty: 0 };
+
+                let match = token.match(/^(.+?)\s*\(\s*(\d+)\s*(?:개|큐브)?\s*\)$/);
+                if (!match) {
+                    match = token.match(/^(.+?)\s*[*xX×:]\s*(\d+)\s*(?:개|큐브)?$/);
+                }
+                if (!match) {
+                    match = token.match(/^(.+?)\s+(\d+)\s*(?:개|큐브)?$/);
+                }
+
+                if (match) {
+                    const name = match[1].trim();
+                    const qty = Math.max(1, parseInt(match[2], 10) || 1);
+                    return { name, qty };
+                }
+                return { name: token, qty: 1 };
+            }
+
+            function parseIngredientsCell(cellText) {
+                if (!cellText) return [];
+                const map = new Map();
+                String(cellText)
+                    .split(/[,/+;]/)
+                    .map(s => s.trim())
+                    .filter(Boolean)
+                    .forEach(token => {
+                        const parsed = parseIngredientToken(token);
+                        if (!parsed.name || parsed.qty <= 0) return;
+                        map.set(parsed.name, (map.get(parsed.name) || 0) + parsed.qty);
+                    });
+
+                return Array.from(map.entries()).map(([name, qty]) => ({ name, qty }));
+            }
+
+            function normalizeMealIngredients(rawList) {
+                if (!Array.isArray(rawList)) return [];
+                const map = new Map();
+                rawList.forEach(entry => {
+                    let name = '';
+                    let qty = 1;
+                    if (typeof entry === 'string') {
+                        const parsed = parseIngredientToken(entry);
+                        name = parsed.name;
+                        qty = parsed.qty;
+                    } else if (entry && typeof entry === 'object' && entry.name) {
+                        name = String(entry.name).trim();
+                        const n = parseInt(entry.qty, 10);
+                        qty = !isNaN(n) && n > 0 ? n : 1;
+                    }
+                    if (!name) return;
+                    map.set(name, (map.get(name) || 0) + qty);
+                });
+                return Array.from(map.entries()).map(([name, qty]) => ({ name, qty }));
+            }
+
+            function sanitizeMealsData(rawMeals) {
+                const clean = {};
+                if (!rawMeals || typeof rawMeals !== 'object' || Array.isArray(rawMeals)) return clean;
+                Object.keys(rawMeals).forEach(dateKey => {
+                    const normDate = normalizeDateStr(dateKey);
+                    if (!normDate) return;
+                    const arr = Array.isArray(rawMeals[dateKey]) ? rawMeals[dateKey] : [];
+                    clean[normDate] = [
+                        normalizeMealIngredients(arr[0]),
+                        normalizeMealIngredients(arr[1]),
+                        normalizeMealIngredients(arr[2])
+                    ];
+                });
+                return clean;
+            }
+
+            function sanitizeInventoryData(rawInv) {
+                const clean = {};
+                if (!rawInv || typeof rawInv !== 'object' || Array.isArray(rawInv)) return clean;
+                const today = getTodayStr();
+                Object.keys(rawInv).forEach(ingName => {
+                    const name = String(ingName || '').trim();
+                    if (!name || !Array.isArray(rawInv[ingName])) return;
+                    const batches = [];
+                    rawInv[ingName].forEach(b => {
+                        if (!b || typeof b !== 'object') return;
+                        const qty = parseInt(b.qty, 10);
+                        if (isNaN(qty) || qty <= 0) return;
+                        const date = normalizeDateStr(b.date) || today;
+                        batches.push({
+                            id: b.id ? String(b.id) : generateId(),
+                            date,
+                            qty
+                        });
+                    });
+                    if (batches.length > 0) {
+                        batches.sort((a, b) => a.date.localeCompare(b.date));
+                        clean[name] = batches;
+                    }
+                });
+                return clean;
+            }
+
+            function sanitizeFedData(rawFed) {
+                const clean = {};
+                if (!rawFed || typeof rawFed !== 'object' || Array.isArray(rawFed)) return clean;
+                Object.keys(rawFed).forEach(key => {
+                    const rec = rawFed[key];
+                    if (!rec || typeof rec !== 'object') return;
+                    const deductions = Array.isArray(rec.deductions)
+                        ? rec.deductions
+                            .map(d => ({
+                                name: String(d.name || d.ingredient || '').trim(),
+                                madeDate: normalizeDateStr(d.madeDate || d.date) || '',
+                                qty: Math.max(1, parseInt(d.qty, 10) || 1)
+                            }))
+                            .filter(d => d.name && d.madeDate)
+                        : [];
+                    clean[key] = {
+                        fedAt: rec.fedAt || new Date().toISOString(),
+                        deductions
+                    };
+                });
+                return clean;
+            }
+
+            /* ==========================================================================
+               4. 샘플 데이터 생성 (오늘부터 16일간 식단 + 보관주의 포함 재고)
+               ========================================================================== */
+            function generateSampleData() {
+                const today = getTodayStr();
+                const sampleMeals = {};
+
+                const templates = [
+                    [
+                        [{ name: '쌀', qty: 2 }, { name: '소고기', qty: 2 }, { name: '청경채', qty: 1 }, { name: '양파', qty: 1 }],
+                        [{ name: '쌀', qty: 2 }, { name: '닭고기', qty: 1 }, { name: '당근', qty: 1 }, { name: '애호박', qty: 1 }],
+                        [{ name: '쌀', qty: 1 }, { name: '두부', qty: 2 }, { name: '시금치', qty: 1 }]
+                    ],
+                    [
+                        [{ name: '쌀', qty: 2 }, { name: '소고기', qty: 1 }, { name: '브로콜리', qty: 1 }, { name: '감자', qty: 1 }],
+                        [{ name: '쌀', qty: 2 }, { name: '달걀', qty: 1 }, { name: '양파', qty: 1 }, { name: '당근', qty: 2 }],
+                        [{ name: '쌀', qty: 1 }, { name: '단호박', qty: 2 }, { name: '배추', qty: 1 }]
+                    ],
+                    [
+                        [{ name: '쌀', qty: 2 }, { name: '닭고기', qty: 2 }, { name: '청경채', qty: 1 }, { name: '감자', qty: 1 }],
+                        [{ name: '쌀', qty: 2 }, { name: '소고기', qty: 1 }, { name: '애호박', qty: 1 }, { name: '양파', qty: 1 }],
+                        [{ name: '쌀', qty: 1 }, { name: '두부', qty: 1 }, { name: '당근', qty: 1 }]
+                    ],
+                    [
+                        [{ name: '쌀', qty: 2 }, { name: '소고기', qty: 2 }, { name: '시금치', qty: 1 }, { name: '당근', qty: 1 }],
+                        [{ name: '쌀', qty: 2 }, { name: '달걀', qty: 1 }, { name: '브로콜리', qty: 1 }, { name: '감자', qty: 1 }],
+                        [{ name: '쌀', qty: 1 }, { name: '단호박', qty: 2 }, { name: '애호박', qty: 1 }]
+                    ],
+                    [
+                        [{ name: '쌀', qty: 2 }, { name: '닭고기', qty: 1 }, { name: '배추', qty: 1 }, { name: '양파', qty: 1 }],
+                        [{ name: '쌀', qty: 2 }, { name: '소고기', qty: 2 }, { name: '청경채', qty: 1 }, { name: '당근', qty: 1 }],
+                        []
+                    ]
+                ];
+
+                for (let i = 0; i < 16; i++) {
+                    const dateStr = addDays(today, i);
+                    sampleMeals[dateStr] = templates[i % templates.length].map(meal =>
+                        meal.map(item => ({ name: item.name, qty: item.qty }))
+                    );
+                }
+
+                const sampleInventory = {
+                    '쌀': [
+                        { id: generateId(), date: addDays(today, -3), qty: 18 },
+                        { id: generateId(), date: today, qty: 20 }
+                    ],
+                    '소고기': [
+                        { id: generateId(), date: addDays(today, -4), qty: 4 },
+                        { id: generateId(), date: addDays(today, -1), qty: 6 }
+                    ],
+                    '닭고기': [
+                        { id: generateId(), date: addDays(today, -3), qty: 5 }
+                    ],
+                    '청경채': [
+                        { id: generateId(), date: addDays(today, -15), qty: 2 },
+                        { id: generateId(), date: addDays(today, -2), qty: 3 }
+                    ],
+                    '양파': [
+                        { id: generateId(), date: addDays(today, -5), qty: 4 }
+                    ],
+                    '당근': [
+                        { id: generateId(), date: addDays(today, -2), qty: 3 }
+                    ],
+                    '브로콜리': [
+                        { id: generateId(), date: addDays(today, -15), qty: 2 }
+                    ],
+                    '애호박': [
+                        { id: generateId(), date: addDays(today, -2), qty: 5 }
+                    ],
+                    '두부': [
+                        { id: generateId(), date: today, qty: 4 }
+                    ],
+                    '단호박': [
+                        { id: generateId(), date: addDays(today, -1), qty: 3 }
+                    ]
+                };
+
+                return { meals: sampleMeals, inventory: sampleInventory, fedMeals: {} };
+            }
+
+            function loadData() {
+                try {
+                    const rawMeals = localStorage.getItem(STORAGE_KEYS.MEALS);
+                    const rawInv = localStorage.getItem(STORAGE_KEYS.INVENTORY);
+                    const rawFed = localStorage.getItem(STORAGE_KEYS.FED);
+
+                    const parsedMeals = rawMeals ? sanitizeMealsData(JSON.parse(rawMeals)) : {};
+                    const parsedInv = rawInv ? sanitizeInventoryData(JSON.parse(rawInv)) : {};
+                    const parsedFed = rawFed ? sanitizeFedData(JSON.parse(rawFed)) : {};
+
+                    if (Object.keys(parsedMeals).length === 0 && Object.keys(parsedInv).length === 0) {
+                        const sample = generateSampleData();
+                        state.meals = sample.meals;
+                        state.inventory = sample.inventory;
+                        state.fedMeals = sample.fedMeals;
+                        saveData();
+                    } else {
+                        state.meals = parsedMeals;
+                        state.inventory = parsedInv;
+                        state.fedMeals = parsedFed;
+                    }
+                } catch (err) {
+                    console.error('데이터 로드 중 복구 처리:', err);
+                    const sample = generateSampleData();
+                    state.meals = sample.meals;
+                    state.inventory = sample.inventory;
+                    state.fedMeals = sample.fedMeals;
+                    saveData();
+                }
+            }
+
+            function saveData() {
+                try {
+                    localStorage.setItem(STORAGE_KEYS.MEALS, JSON.stringify(state.meals));
+                    localStorage.setItem(STORAGE_KEYS.INVENTORY, JSON.stringify(state.inventory));
+                    localStorage.setItem(STORAGE_KEYS.FED, JSON.stringify(state.fedMeals));
+                } catch (err) {
+                    console.error('데이터 저장 오류:', err);
+                    showToast('브라우저 저장 공간이 부족합니다.', 'error');
+                }
+            }
+
+            /* ==========================================================================
+               5. 필요량 계산 & 먹었어요(FIFO 차감) / 되돌리기(원복)
+               ========================================================================== */
+            function getTotalStock(ingName) {
+                const batches = state.inventory[ingName] || [];
+                return batches.reduce((sum, b) => sum + (Number(b.qty) || 0), 0);
+            }
+
+            function calculateRequirements() {
+                const today = getTodayStr();
+                const twoWeeksEnd = addDays(today, 13);
+
+                const req2Weeks = {};
+                const reqTotal = {};
+                const allIngredients = new Set(Object.keys(state.inventory));
+
+                Object.keys(state.meals).forEach(dateStr => {
+                    if (dateStr < today) return;
+                    const dayMeals = state.meals[dateStr] || [];
+                    dayMeals.forEach((mealIngredients, mealIdx) => {
+                        const fedKey = `${dateStr}_${mealIdx}`;
+                        if (state.fedMeals[fedKey]) return;
+
+                        (mealIngredients || []).forEach(item => {
+                            const name = item && item.name;
+                            const qty = Number(item && item.qty) || 1;
+                            if (!name) return;
+                            allIngredients.add(name);
+                            reqTotal[name] = (reqTotal[name] || 0) + qty;
+                            if (dateStr <= twoWeeksEnd) {
+                                req2Weeks[name] = (req2Weeks[name] || 0) + qty;
+                            }
+                        });
+                    });
+                });
+
+                return {
+                    allIngredients: Array.from(allIngredients),
+                    req2Weeks,
+                    reqTotal
+                };
+            }
+
+            function markMealAsFed(dateStr, mealIdx) {
+                const fedKey = `${dateStr}_${mealIdx}`;
+                if (state.fedMeals[fedKey]) return;
+
+                const ingredients = (state.meals[dateStr] && state.meals[dateStr][mealIdx]) || [];
+                const deductions = [];
+
+                ingredients.forEach(item => {
+                    const name = item && item.name;
+                    let remaining = Number(item && item.qty) || 1;
+                    const batches = state.inventory[name];
+                    if (!name || !Array.isArray(batches) || batches.length === 0 || remaining <= 0) return;
+
+                    batches.sort((a, b) => a.date.localeCompare(b.date));
+
+                    for (let i = 0; i < batches.length && remaining > 0; i++) {
+                        const batch = batches[i];
+                        if (batch.qty <= 0) continue;
+                        const take = Math.min(batch.qty, remaining);
+                        batch.qty -= take;
+                        remaining -= take;
+                        deductions.push({
+                            name,
+                            madeDate: batch.date,
+                            qty: take
+                        });
+                    }
+
+                    state.inventory[name] = batches.filter(b => b.qty > 0);
+                    if (state.inventory[name].length === 0) {
+                        delete state.inventory[name];
+                    }
+                });
+
+                state.fedMeals[fedKey] = {
+                    fedAt: new Date().toISOString(),
+                    deductions
+                };
+
+                saveData();
+                renderAll();
+
+                const mealLabel = MEAL_LABELS[mealIdx] || `${mealIdx + 1}끼`;
+                const totalDeducted = deductions.reduce((sum, d) => sum + d.qty, 0);
+                showToast(`${mealLabel} 완료! 총 ${totalDeducted}개 큐브가 차감되었어요.`, 'success', {
+                    actionLabel: '되돌리기',
+                    onAction: () => undoMealFed(dateStr, mealIdx)
+                });
+            }
+
+            function undoMealFed(dateStr, mealIdx) {
+                const fedKey = `${dateStr}_${mealIdx}`;
+                const record = state.fedMeals[fedKey];
+                if (!record) return;
+
+                const deductions = Array.isArray(record.deductions) ? record.deductions : [];
+                deductions.forEach(d => {
+                    const name = d.name;
+                    const madeDate = d.madeDate;
+                    const qty = Number(d.qty) || 1;
+                    if (!name || !madeDate) return;
+
+                    if (!state.inventory[name]) state.inventory[name] = [];
+                    const existing = state.inventory[name].find(b => b.date === madeDate);
+                    if (existing) {
+                        existing.qty += qty;
+                    } else {
+                        state.inventory[name].push({
+                            id: generateId(),
+                            date: madeDate,
+                            qty
+                        });
+                    }
+                    state.inventory[name].sort((a, b) => a.date.localeCompare(b.date));
+                });
+
+                delete state.fedMeals[fedKey];
+                saveData();
+                renderAll();
+                showToast('먹었어요를 취소하고 원래 재고로 복구했어요.', 'info');
+            }
+
+            /* ==========================================================================
+               6. 렌더링 함수
+               ========================================================================== */
+            function renderAll() {
+                const todayBadge = document.getElementById('today-badge');
+                if (todayBadge) todayBadge.textContent = formatKoreanDate(getTodayStr());
+
+                updateDatalist();
+                updateNavShortageBadge();
+                renderWeeklyView();
+                renderInventory();
+            }
+
+            function updateDatalist() {
+                const datalist = document.getElementById('ingredient-datalist');
+                if (!datalist) return;
+                const { allIngredients } = calculateRequirements();
+                datalist.innerHTML = allIngredients
+                    .sort((a, b) => a.localeCompare(b, 'ko'))
+                    .map(ing => `<option value="${escapeHtml(ing)}"></option>`)
+                    .join('');
+            }
+
+            function updateNavShortageBadge() {
+                const badge = document.getElementById('nav-shortage-badge');
+                if (!badge) return;
+                const { allIngredients, req2Weeks } = calculateRequirements();
+                let shortageCount = 0;
+                allIngredients.forEach(ing => {
+                    if ((req2Weeks[ing] || 0) > getTotalStock(ing)) shortageCount++;
+                });
+
+                if (shortageCount > 0) {
+                    badge.textContent = String(shortageCount);
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+            }
+
+            function renderWeeklyView() {
+                const container = document.getElementById('weekly-cards-container');
+                if (!container) return;
+
+                const today = getTodayStr();
+                let html = '';
+
+                for (let i = 0; i < 7; i++) {
+                    const dateStr = addDays(today, i);
+                    const isToday = i === 0;
+                    const dayMeals = state.meals[dateStr] || [[], [], []];
+                    const hasAnyMeal = dayMeals.some(m => Array.isArray(m) && m.length > 0);
+
+                    const mealsHtml = !hasAnyMeal
+                        ? `<div class="py-6 text-center text-xs sm:text-sm text-warmgray-500 bg-ivory-50 rounded-2xl border border-dashed border-ivory-200">등록된 식단이 없습니다.</div>`
+                        : dayMeals.map((ingredients, idx) => {
+                            if (!Array.isArray(ingredients) || ingredients.length === 0) return '';
+                            const fedKey = `${dateStr}_${idx}`;
+                            const isFed = Boolean(state.fedMeals[fedKey]);
+                            const mealLabel = MEAL_LABELS[idx] || `${idx + 1}끼`;
+
+                            const chipsHtml = ingredients.map(item => {
+                                const ing = item.name;
+                                const needQty = Number(item.qty) || 1;
+                                const stock = getTotalStock(ing);
+                                const isEnough = stock >= needQty;
+                                const chipClass = isEnough
+                                    ? 'bg-sage-50 text-sage-700 border-sage-200'
+                                    : 'bg-peach-50 text-peach-700 border-peach-200';
+                                const countClass = isEnough
+                                    ? 'bg-sage-200/70 text-sage-700'
+                                    : 'bg-peach-200/70 text-peach-700';
+
+                                return `
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border whitespace-nowrap shrink-0 ${chipClass}" title="필요 ${needQty}개 / 보유 ${stock}개">
+                                        <span>${escapeHtml(ing)}</span>
+                                        ${needQty > 1 ? `<span class="text-[11px] font-extrabold opacity-90">×${needQty}</span>` : ''}
+                                        <span class="ml-0.5 px-1.5 py-0.2 rounded-full text-[10px] font-bold ${countClass}">${stock}</span>
+                                    </span>
+                                `;
+                            }).join('');
+
+                            return `
+                                <div class="p-3 rounded-2xl border transition ${isFed ? 'bg-ivory-100/80 border-ivory-200 opacity-75' : 'bg-ivory-50/70 border-ivory-200/90'} space-y-2.5">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-xl border whitespace-nowrap shrink-0 ${isFed ? 'bg-sage-100 text-sage-700 border-sage-200' : 'bg-white text-warmgray-700 border-ivory-200'}">
+                                            ${isFed ? '✓ ' : ''}${mealLabel}
+                                        </span>
+                                        ${isFed ? `
+                                            <button type="button" data-action="undo-meal" data-date="${dateStr}" data-meal-idx="${idx}" class="inline-flex items-center gap-1 px-3 py-1.5 min-h-[34px] text-xs font-semibold text-warmgray-700 bg-white hover:bg-ivory-200 border border-ivory-300 rounded-xl transition whitespace-nowrap shrink-0 active:scale-95">
+                                                되돌리기 ↩
+                                            </button>
+                                        ` : `
+                                            <button type="button" data-action="feed-meal" data-date="${dateStr}" data-meal-idx="${idx}" class="inline-flex items-center gap-1 px-3 py-1.5 min-h-[34px] text-xs font-semibold text-sage-700 bg-white hover:bg-sage-500 hover:text-white border border-sage-200 hover:border-sage-500 rounded-xl transition whitespace-nowrap shrink-0 active:scale-95">
+                                                먹었어요
+                                            </button>
+                                        `}
+                                    </div>
+                                    <div class="flex flex-wrap gap-1.5">${chipsHtml}</div>
+                                </div>
+                            `;
+                        }).join('');
+
+                    html += `
+                        <article class="bg-white rounded-3xl p-4 sm:p-5 border ${isToday ? 'border-sage-500 ring-2 ring-sage-100' : 'border-ivory-200'} shadow-xs flex flex-col gap-3.5">
+                            <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-ivory-100">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <h3 class="text-base font-bold text-warmgray-800 whitespace-nowrap">${formatKoreanDate(dateStr)}</h3>
+                                    ${isToday
+                                        ? '<span class="px-2.5 py-0.5 text-[11px] font-bold bg-sage-500 text-white rounded-full whitespace-nowrap shrink-0">오늘</span>'
+                                        : `<span class="px-2 py-0.5 text-[11px] font-semibold bg-ivory-100 text-warmgray-600 rounded-full whitespace-nowrap shrink-0">D+${i}</span>`
+                                    }
+                                </div>
+                                <span class="text-xs font-mono text-warmgray-500 whitespace-nowrap shrink-0">${dateStr}</span>
+                            </div>
+                            <div class="space-y-3">${mealsHtml}</div>
+                        </article>
+                    `;
+                }
+
+                container.innerHTML = html;
+            }
+
+            function updateFilterButtons() {
+                ['all', 'shortage', 'expired'].forEach(f => {
+                    const btn = document.getElementById(`filter-${f}`);
+                    if (!btn) return;
+                    if (state.invFilter === f) {
+                        btn.className = 'inv-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-sage-500 text-white shadow-xs transition whitespace-nowrap shrink-0';
+                    } else {
+                        btn.className = 'inv-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-ivory-100 text-warmgray-700 hover:bg-ivory-200 transition whitespace-nowrap shrink-0';
+                    }
+                });
+            }
+
+            function renderInventory() {
+                updateFilterButtons();
+
+                const container = document.getElementById('inventory-list-container');
+                const searchEl = document.getElementById('inv-search');
+                if (!container) return;
+
+                const today = getTodayStr();
+                const { allIngredients, req2Weeks, reqTotal } = calculateRequirements();
+                const searchTerm = (searchEl ? searchEl.value : '').trim().toLowerCase();
+
+                let shortageCount = 0;
+                let expiredBatchCount = 0;
+
+                const items = allIngredients.map(ing => {
+                    const need2w = req2Weeks[ing] || 0;
+                    const needTotal = reqTotal[ing] || 0;
+                    const batches = (state.inventory[ing] || []).slice().sort((a, b) => a.date.localeCompare(b.date));
+                    const stock = batches.reduce((sum, b) => sum + (Number(b.qty) || 0), 0);
+                    const shortage = Math.max(0, need2w - stock);
+
+                    let hasExpired = false;
+                    batches.forEach(b => {
+                        if (b.qty > 0 && diffDays(b.date, today) >= 14) {
+                            hasExpired = true;
+                            expiredBatchCount++;
+                        }
+                    });
+
+                    if (shortage > 0) shortageCount++;
+                    return { name: ing, need2w, needTotal, stock, shortage, hasExpired, batches };
+                });
+
+                const statTotal = document.getElementById('stat-total-ing');
+                const statShortage = document.getElementById('stat-shortage-ing');
+                const statExpired = document.getElementById('stat-expired-batch');
+                if (statTotal) statTotal.textContent = String(items.length);
+                if (statShortage) statShortage.textContent = String(shortageCount);
+                if (statExpired) statExpired.textContent = String(expiredBatchCount);
+
+                const filtered = items
+                    .filter(item => {
+                        if (searchTerm && !item.name.toLowerCase().includes(searchTerm)) return false;
+                        if (state.invFilter === 'shortage' && item.shortage === 0) return false;
+                        if (state.invFilter === 'expired' && !item.hasExpired) return false;
+                        return true;
+                    })
+                    .sort((a, b) => {
+                        if (b.shortage !== a.shortage) return b.shortage - a.shortage;
+                        return a.name.localeCompare(b.name, 'ko');
+                    });
+
+                if (filtered.length === 0) {
+                    container.innerHTML = `
+                        <div class="md:col-span-2 bg-white rounded-3xl p-10 text-center border border-ivory-200 text-warmgray-600">
+                            <p class="text-sm sm:text-base font-bold">조건에 맞는 재료가 없습니다.</p>
+                            <p class="text-xs text-warmgray-500 mt-1">검색어나 필터를 변경하거나 새 재고를 등록해보세요.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = filtered.map(item => {
+                    let statusBadge = '';
+                    if (item.stock === 0 && item.need2w > 0) {
+                        statusBadge = '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-peach-100 text-peach-700 whitespace-nowrap shrink-0">재고 없음</span>';
+                    } else if (item.shortage > 0) {
+                        statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-peach-100 text-peach-700 whitespace-nowrap shrink-0">2주치 ${item.shortage}개 부족</span>`;
+                    } else {
+                        statusBadge = '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sage-100 text-sage-700 whitespace-nowrap shrink-0">충분</span>';
+                    }
+
+                    const batchesHtml = item.batches.length === 0
+                        ? '<div class="text-xs text-warmgray-500 py-2.5 px-3 bg-ivory-50 rounded-xl border border-dashed border-ivory-200 text-center">보유 중인 큐브가 없습니다.</div>'
+                        : item.batches.map(batch => {
+                            const age = diffDays(batch.date, today);
+                            const isExpired = age >= 14;
+                            const ageText = age >= 0 ? `D+${age}` : `D${age}`;
+
+                            return `
+                                <div class="flex items-center justify-between gap-2 py-2.5 px-3 rounded-xl border ${isExpired ? 'bg-amber-50/70 border-amber-200' : 'bg-ivory-50 border-ivory-200'}">
+                                    <div class="min-w-0 flex-1 flex flex-col gap-0.5">
+                                        <span class="font-mono text-xs sm:text-[13px] font-medium text-warmgray-800 whitespace-nowrap leading-tight">${escapeHtml(batch.date)}</span>
+                                        <div class="flex items-center gap-1.5 flex-wrap">
+                                            <span class="text-[11px] font-semibold ${isExpired ? 'text-amber-700' : 'text-warmgray-500'} whitespace-nowrap">${ageText}</span>
+                                            ${isExpired ? '<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-500 text-white whitespace-nowrap shrink-0">보관주의</span>' : ''}
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-1.5 shrink-0">
+                                        <button type="button" data-action="adjust-qty" data-ing="${escapeHtml(item.name)}" data-batch-id="${escapeHtml(batch.id)}" data-delta="-1" aria-label="수량 감소" class="w-7 h-7 rounded-lg bg-white hover:bg-ivory-200 border border-ivory-300 flex items-center justify-center text-warmgray-800 font-bold text-sm transition active:scale-90">-</button>
+                                        <span class="min-w-[20px] text-center text-sm font-bold text-warmgray-800">${batch.qty}</span>
+                                        <button type="button" data-action="adjust-qty" data-ing="${escapeHtml(item.name)}" data-batch-id="${escapeHtml(batch.id)}" data-delta="1" aria-label="수량 증가" class="w-7 h-7 rounded-lg bg-white hover:bg-ivory-200 border border-ivory-300 flex items-center justify-center text-warmgray-800 font-bold text-sm transition active:scale-90">+</button>
+                                        <button type="button" data-action="delete-batch" data-ing="${escapeHtml(item.name)}" data-batch-id="${escapeHtml(batch.id)}" title="배치 삭제" aria-label="배치 삭제" class="w-7 h-7 rounded-lg bg-white hover:bg-peach-50 hover:text-peach-600 hover:border-peach-200 border border-ivory-200 flex items-center justify-center text-warmgray-500 transition active:scale-90">
+                                            <svg class="w-3.5 h-3.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                                        </button>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('');
+
+                    return `
+                        <article class="bg-white rounded-3xl p-4 sm:p-5 border ${item.shortage > 0 ? 'border-peach-200' : 'border-ivory-200'} shadow-xs flex flex-col gap-3.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
+                                    <h3 class="text-base font-bold text-warmgray-800 whitespace-nowrap">${escapeHtml(item.name)}</h3>
+                                    ${statusBadge}
+                                </div>
+                                <button type="button" data-action="open-add-stock" data-ing="${escapeHtml(item.name)}" class="px-3 py-1.5 min-h-[34px] bg-sage-50 hover:bg-sage-500 text-sage-700 hover:text-white border border-sage-200 hover:border-sage-500 text-xs font-bold rounded-xl transition whitespace-nowrap shrink-0 active:scale-95">
+                                    + 추가
+                                </button>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-2 bg-ivory-50 p-2.5 rounded-2xl border border-ivory-200 text-center">
+                                <div class="min-w-0">
+                                    <span class="block text-[11px] font-medium text-warmgray-600 whitespace-nowrap">2주 필요</span>
+                                    <span class="block text-sm sm:text-base font-bold text-warmgray-800 mt-0.5 whitespace-nowrap">${item.need2w}개</span>
+                                </div>
+                                <div class="min-w-0 border-x border-ivory-200">
+                                    <span class="block text-[11px] font-medium text-warmgray-600 whitespace-nowrap">전체 필요</span>
+                                    <span class="block text-sm sm:text-base font-bold text-warmgray-800 mt-0.5 whitespace-nowrap">${item.needTotal}개</span>
+                                </div>
+                                <div class="min-w-0">
+                                    <span class="block text-[11px] font-medium text-warmgray-600 whitespace-nowrap">현재 재고</span>
+                                    <span class="block text-sm sm:text-base font-bold mt-0.5 whitespace-nowrap ${item.shortage > 0 ? 'text-peach-600' : 'text-sage-600'}">${item.stock}개</span>
+                                </div>
+                            </div>
+
+                            <div class="space-y-2">${batchesHtml}</div>
+                        </article>
+                    `;
+                }).join('');
+            }
+
+            /* ==========================================================================
+               7. 재고 추가 / 수정 / 삭제
+               ========================================================================== */
+            function openAddStockModal(ingName) {
+                const modal = document.getElementById('add-stock-modal');
+                const nameInput = document.getElementById('modal-ing-name');
+                const qtyInput = document.getElementById('modal-ing-qty');
+                const dateInput = document.getElementById('modal-ing-date');
+                if (!modal || !nameInput || !qtyInput || !dateInput) return;
+
+                nameInput.value = ingName || '';
+                qtyInput.value = '6';
+                dateInput.value = getTodayStr();
+
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                setTimeout(() => (ingName ? qtyInput.focus() : nameInput.focus()), 40);
+            }
+
+            function closeAddStockModal() {
+                const modal = document.getElementById('add-stock-modal');
+                if (!modal) return;
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+
+            function handleAddStockSubmit(e) {
+                e.preventDefault();
+                const nameInput = document.getElementById('modal-ing-name');
+                const qtyInput = document.getElementById('modal-ing-qty');
+                const dateInput = document.getElementById('modal-ing-date');
+                if (!nameInput || !qtyInput || !dateInput) return;
+
+                const name = nameInput.value.trim();
+                const qty = parseInt(qtyInput.value, 10);
+                const date = normalizeDateStr(dateInput.value) || getTodayStr();
+
+                if (!name || isNaN(qty) || qty <= 0) {
+                    showToast('재료명과 수량을 올바르게 입력해주세요.', 'error');
+                    return;
+                }
+
+                if (!state.inventory[name]) state.inventory[name] = [];
+                const existing = state.inventory[name].find(b => b.date === date);
+                if (existing) {
+                    existing.qty += qty;
+                } else {
+                    state.inventory[name].push({ id: generateId(), date, qty });
+                }
+                state.inventory[name].sort((a, b) => a.date.localeCompare(b.date));
+
+                saveData();
+                closeAddStockModal();
+                renderAll();
+                showToast(`'${name}' ${qty}개 (${date}) 추가 완료!`, 'success');
+            }
+
+            function adjustBatchQty(ingName, batchId, delta) {
+                const batches = state.inventory[ingName];
+                if (!Array.isArray(batches)) return;
+                const batch = batches.find(b => b.id === batchId);
+                if (!batch) return;
+
+                const nextQty = batch.qty + delta;
+                if (nextQty <= 0) {
+                    state.inventory[ingName] = batches.filter(b => b.id !== batchId);
+                    if (state.inventory[ingName].length === 0) delete state.inventory[ingName];
+                    showToast(`'${ingName}' (${batch.date}) 재고가 모두 소진되었어요.`, 'info');
+                } else {
+                    batch.qty = nextQty;
+                }
+
+                saveData();
+                renderAll();
+            }
+
+            function deleteBatch(ingName, batchId) {
+                const batches = state.inventory[ingName];
+                if (!Array.isArray(batches)) return;
+                const batch = batches.find(b => b.id === batchId);
+                if (!batch) return;
+
+                state.inventory[ingName] = batches.filter(b => b.id !== batchId);
+                if (state.inventory[ingName].length === 0) delete state.inventory[ingName];
+
+                saveData();
+                renderAll();
+                showToast(`'${ingName}' (${batch.date}) 배치를 삭제했어요.`, 'info');
+            }
+
+            /* ==========================================================================
+               8. 통합 CSV 관리 모달 (식단표 CSV / 재고 CSV)
+               ========================================================================== */
+            function openCSVModal(defaultTab) {
+                clearPendingMealsCSV();
+                clearPendingInvCSV();
+                switchCSVModalTab(defaultTab === 'inventory' ? 'inventory' : 'meals');
+
+                const modal = document.getElementById('csv-modal');
+                if (!modal) return;
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+
+            function closeCSVModal() {
+                clearPendingMealsCSV();
+                clearPendingInvCSV();
+                const modal = document.getElementById('csv-modal');
+                if (!modal) return;
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+
+            function switchCSVModalTab(tabName) {
+                const mealsPanel = document.getElementById('csv-panel-meals');
+                const invPanel = document.getElementById('csv-panel-inventory');
+                const mealsTab = document.getElementById('csv-tab-meals');
+                const invTab = document.getElementById('csv-tab-inventory');
+                if (!mealsPanel || !invPanel || !mealsTab || !invTab) return;
+
+                if (tabName === 'inventory') {
+                    mealsPanel.classList.add('hidden');
+                    invPanel.classList.remove('hidden');
+                    invTab.className = 'min-h-[40px] px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-sage-700 shadow-xs transition whitespace-nowrap';
+                    mealsTab.className = 'min-h-[40px] px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-warmgray-600 hover:text-warmgray-800 transition whitespace-nowrap';
+                } else {
+                    invPanel.classList.add('hidden');
+                    mealsPanel.classList.remove('hidden');
+                    mealsTab.className = 'min-h-[40px] px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-sage-700 shadow-xs transition whitespace-nowrap';
+                    invTab.className = 'min-h-[40px] px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-warmgray-600 hover:text-warmgray-800 transition whitespace-nowrap';
+                }
+            }
+
+            function decodeCSVBuffer(buffer) {
+                let text = new TextDecoder('utf-8').decode(buffer);
+                if (text.includes('\uFFFD')) {
+                    try {
+                        text = new TextDecoder('euc-kr').decode(buffer);
+                    } catch (err) {
+                        console.warn('EUC-KR 디코딩 실패:', err);
+                    }
+                }
+                return text;
+            }
+
+            function parseCSVRow(rowStr) {
+                const result = [];
+                let current = '';
+                let inQuotes = false;
+
+                for (let i = 0; i < rowStr.length; i++) {
+                    const ch = rowStr[i];
+                    if (ch === '"') {
+                        if (inQuotes && rowStr[i + 1] === '"') {
+                            current += '"';
+                            i++;
+                        } else {
+                            inQuotes = !inQuotes;
+                        }
+                    } else if (ch === ',' && !inQuotes) {
+                        result.push(current.trim());
+                        current = '';
+                    } else {
+                        current += ch;
+                    }
+                }
+                result.push(current.trim());
+                return result;
+            }
+
+            function formatMealForCSV(ingredients) {
+                if (!Array.isArray(ingredients) || ingredients.length === 0) return '""';
+                const text = ingredients
+                    .map(item => (item.qty > 1 ? `${item.name}*${item.qty}` : item.name))
+                    .join(', ');
+                return `"${text.replace(/"/g, '""')}"`;
+            }
+
+            function triggerCSVDownload(csvContent, filename) {
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }
+
+            function escapeCSVCell(val) {
+                const str = String(val ?? '');
+                return /[",\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
+            }
+
+            /* --- 식단표 CSV 처리 --- */
+            function handleMealsCSVFile(file) {
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const text = decodeCSVBuffer(e.target.result);
+                    parseMealsCSVForPreview(text);
+                };
+                reader.readAsArrayBuffer(file);
+            }
+
+            function parseMealsCSVForPreview(csvText) {
+                const cleaned = csvText.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+                const lines = cleaned.split('\n').filter(line => line.trim().length > 0);
+                if (lines.length === 0) {
+                    showToast('CSV 파일이 비어 있습니다.', 'error');
+                    return;
+                }
+
+                const newMeals = {};
+                let parsedDays = 0;
+                let totalMeals = 0;
+                let totalCubes = 0;
+                let multiItemCount = 0;
+
+                for (let i = 0; i < lines.length; i++) {
+                    const cols = parseCSVRow(lines[i]);
+                    const normDate = normalizeDateStr(cols[0]);
+                    if (!normDate) continue;
+
+                    const dayArr = [
+                        parseIngredientsCell(cols[1]),
+                        parseIngredientsCell(cols[2]),
+                        parseIngredientsCell(cols[3])
+                    ];
+
+                    dayArr.forEach(meal => {
+                        if (meal.length > 0) totalMeals++;
+                        meal.forEach(item => {
+                            totalCubes += item.qty;
+                            if (item.qty > 1) multiItemCount++;
+                        });
+                    });
+
+                    newMeals[normDate] = dayArr;
+                    parsedDays++;
+                }
+
+                if (parsedDays === 0) {
+                    showToast('YYYY-MM-DD 형식의 날짜 데이터를 찾지 못했습니다.', 'error');
+                    return;
+                }
+
+                pendingMealsCSVData = { meals: newMeals, parsedDays };
+                const previewBox = document.getElementById('meals-csv-preview');
+                const summaryEl = document.getElementById('meals-csv-preview-summary');
+                if (previewBox && summaryEl) {
+                    summaryEl.innerHTML = `
+                        <p>파싱 완료: 총 <strong class="text-sage-700">${parsedDays}일</strong> · <strong class="text-sage-700">${totalMeals}끼</strong> · 총 <strong class="text-sage-700">${totalCubes}큐브</strong></p>
+                        <p class="text-[11px] text-sage-700">다중 수량(2개 이상) 인식 항목: <strong>${multiItemCount}건</strong></p>
+                    `;
+                    previewBox.classList.remove('hidden');
+                }
+            }
+
+            function clearPendingMealsCSV() {
+                pendingMealsCSVData = null;
+                const previewBox = document.getElementById('meals-csv-preview');
+                if (previewBox) previewBox.classList.add('hidden');
+            }
+
+            function applyPendingMealsCSV() {
+                if (!pendingMealsCSVData) return;
+                state.meals = pendingMealsCSVData.meals;
+                state.fedMeals = {};
+                const days = pendingMealsCSVData.parsedDays;
+                saveData();
+                closeCSVModal();
+                renderAll();
+                showToast(`총 ${days}일 분량의 식단표가 적용되었습니다!`, 'success');
+            }
+
+            function downloadSampleMealsCSV() {
+                const sample = generateSampleData().meals;
+                const dates = Object.keys(sample).sort();
+                let csvContent = '\uFEFF날짜,1끼,2끼,3끼\n';
+                dates.forEach(d => {
+                    const m = sample[d];
+                    csvContent += `${d},${formatMealForCSV(m[0])},${formatMealForCSV(m[1])},${formatMealForCSV(m[2])}\n`;
+                });
+                triggerCSVDownload(csvContent, '식단_샘플.csv');
+                showToast('식단 샘플 CSV가 다운로드되었습니다.', 'success');
+            }
+
+            function exportMealsCSV() {
+                const dates = Object.keys(state.meals).sort();
+                if (dates.length === 0) {
+                    showToast('내보낼 식단표 데이터가 없습니다.', 'info');
+                    return;
+                }
+                let csvContent = '\uFEFF날짜,1끼,2끼,3끼\n';
+                dates.forEach(d => {
+                    const m = state.meals[d] || [[], [], []];
+                    csvContent += `${d},${formatMealForCSV(m[0])},${formatMealForCSV(m[1])},${formatMealForCSV(m[2])}\n`;
+                });
+                triggerCSVDownload(csvContent, `이유식_식단표_${getTodayStr()}.csv`);
+                showToast('현재 식단표 CSV를 내보냈습니다.', 'success');
+            }
+
+            /* --- 재고 CSV 처리 --- */
+            function handleInvCSVFile(file) {
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const text = decodeCSVBuffer(e.target.result);
+                    parseInvCSVForPreview(text);
+                };
+                reader.readAsArrayBuffer(file);
+            }
+
+            function parseInvCSVForPreview(csvText) {
+                const cleaned = csvText.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+                const lines = cleaned.split('\n').filter(line => line.trim().length > 0);
+                if (lines.length === 0) {
+                    showToast('CSV 파일이 비어 있습니다.', 'error');
+                    return;
+                }
+
+                const parsedItems = [];
+                const ingSet = new Set();
+                let totalCubes = 0;
+                const today = getTodayStr();
+
+                for (let i = 0; i < lines.length; i++) {
+                    const cols = parseCSVRow(lines[i]);
+                    const name = (cols[0] || '').trim();
+                    const qty = parseInt((cols[1] || '').trim(), 10);
+                    const dateRaw = (cols[2] || '').trim();
+
+                    if (i === 0 && (isNaN(qty) || /재료|품목|이름|name/i.test(name))) continue;
+                    if (!name || isNaN(qty) || qty <= 0) continue;
+
+                    const date = normalizeDateStr(dateRaw) || today;
+                    parsedItems.push({ name, qty, date });
+                    ingSet.add(name);
+                    totalCubes += qty;
+                }
+
+                if (parsedItems.length === 0) {
+                    showToast('유효한 재고 데이터(재료명, 수량)를 찾지 못했습니다.', 'error');
+                    return;
+                }
+
+                pendingInvCSVData = parsedItems;
+                const previewBox = document.getElementById('inv-csv-preview');
+                const summaryEl = document.getElementById('inv-csv-preview-summary');
+                if (previewBox && summaryEl) {
+                    summaryEl.innerHTML = `파싱 완료: 재료 <strong class="text-sage-700">${ingSet.size}종</strong>, 배치 <strong class="text-sage-700">${parsedItems.length}건</strong>, 총 <strong class="text-sage-700">${totalCubes}큐브</strong>를 불러올 준비가 되었어요.`;
+                    previewBox.classList.remove('hidden');
+                }
+            }
+
+            function clearPendingInvCSV() {
+                pendingInvCSVData = null;
+                const previewBox = document.getElementById('inv-csv-preview');
+                if (previewBox) previewBox.classList.add('hidden');
+            }
+
+            function applyPendingInvCSV() {
+                if (!pendingInvCSVData || pendingInvCSVData.length === 0) return;
+
+                const modeEl = document.querySelector('input[name="inv-import-mode"]:checked');
+                const mode = modeEl ? modeEl.value : 'merge';
+
+                if (mode === 'overwrite') {
+                    state.inventory = {};
+                }
+
+                pendingInvCSVData.forEach(item => {
+                    if (!state.inventory[item.name]) state.inventory[item.name] = [];
+                    const existing = state.inventory[item.name].find(b => b.date === item.date);
+                    if (existing) {
+                        existing.qty += item.qty;
+                    } else {
+                        state.inventory[item.name].push({
+                            id: generateId(),
+                            date: item.date,
+                            qty: item.qty
+                        });
+                    }
+                    state.inventory[item.name].sort((a, b) => a.date.localeCompare(b.date));
+                });
+
+                const count = pendingInvCSVData.length;
+                saveData();
+                closeCSVModal();
+                renderAll();
+                showToast(
+                    mode === 'overwrite'
+                        ? `기존 재고를 덮어쓰고 ${count}건의 재고를 반영했어요!`
+                        : `기존 재고에 ${count}건의 재고를 합쳤어요!`,
+                    'success'
+                );
+            }
+
+            function downloadSampleInventoryCSV() {
+                const today = getTodayStr();
+                const rows = [
+                    `쌀,20,${today}`,
+                    `소고기,6,${addDays(today, -2)}`,
+                    `청경채,4,${addDays(today, -1)}`,
+                    `당근,5,${addDays(today, -3)}`,
+                    `단호박,4,${today}`
+                ];
+                triggerCSVDownload('\uFEFF재료명,수량,만든날짜\n' + rows.join('\n') + '\n', '재고_샘플.csv');
+                showToast('재고 샘플 CSV가 다운로드되었습니다.', 'success');
+            }
+
+            function exportInventoryCSV() {
+                const rows = [];
+                Object.keys(state.inventory)
+                    .sort((a, b) => a.localeCompare(b, 'ko'))
+                    .forEach(ing => {
+                        const batches = (state.inventory[ing] || []).slice().sort((a, b) => a.date.localeCompare(b.date));
+                        batches.forEach(b => {
+                            if (b.qty > 0) rows.push(`${escapeCSVCell(ing)},${b.qty},${b.date}`);
+                        });
+                    });
+
+                if (rows.length === 0) {
+                    showToast('내보낼 보유 재고가 없습니다.', 'info');
+                    return;
+                }
+                triggerCSVDownload('\uFEFF재료명,수량,만든날짜\n' + rows.join('\n') + '\n', `이유식_재고_${getTodayStr()}.csv`);
+                showToast(`총 ${rows.length}건의 재고 배치를 CSV로 내보냈습니다.`, 'success');
+            }
+
+            /* ==========================================================================
+               9. 탭 전환 & 토스트
+               ========================================================================== */
+            function switchTab(tabName) {
+                state.currentTab = tabName === 'inventory' ? 'inventory' : 'weekly';
+                document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+                const targetView = document.getElementById(`view-${state.currentTab}`);
+                if (targetView) targetView.classList.remove('hidden');
+
+                document.querySelectorAll('.tab-btn').forEach(btn => {
+                    btn.classList.remove('bg-white', 'text-sage-700', 'shadow-xs');
+                    btn.classList.add('text-warmgray-600', 'hover:text-warmgray-800');
+                });
+
+                const activeBtn = document.getElementById(`tab-${state.currentTab}`);
+                if (activeBtn) {
+                    activeBtn.classList.remove('text-warmgray-600', 'hover:text-warmgray-800');
+                    activeBtn.classList.add('bg-white', 'text-sage-700', 'shadow-xs');
+                }
+            }
+
+            function showToast(message, type = 'success', action = null) {
+                const container = document.getElementById('toast-container');
+                if (!container) return;
+
+                const toast = document.createElement('div');
+                const colors = {
+                    success: 'bg-sage-700 text-white',
+                    error: 'bg-red-600 text-white',
+                    info: 'bg-warmgray-800 text-white'
+                };
+
+                toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-medium flex items-center justify-between gap-3 fade-in pointer-events-auto`;
+
+                const textSpan = document.createElement('span');
+                textSpan.textContent = message;
+                toast.appendChild(textSpan);
+
+                if (action && action.actionLabel && typeof action.onAction === 'function') {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.textContent = action.actionLabel;
+                    btn.className = 'px-2.5 py-1 bg-white/20 hover:bg-white/30 text-white text-xs font-bold rounded-xl transition whitespace-nowrap shrink-0';
+                    btn.addEventListener('click', () => {
+                        action.onAction();
+                        toast.remove();
+                    });
+                    toast.appendChild(btn);
+                }
+
+                container.appendChild(toast);
+
+                setTimeout(() => {
+                    if (!toast.parentNode) return;
+                    toast.style.opacity = '0';
+                    toast.style.transition = 'opacity 0.25s ease';
+                    setTimeout(() => toast.remove(), 250);
+                }, action ? 4500 : 3000);
+            }
+
+            /* ==========================================================================
+               10. 이벤트 바인딩 (이벤트 위임 포함) 및 초기화
+               ========================================================================== */
+            function bindDropzone(zoneId, inputId, fileHandler) {
+                const dz = document.getElementById(zoneId);
+                const input = document.getElementById(inputId);
+                if (!dz || !input) return;
+
+                dz.addEventListener('click', () => input.click());
+                input.addEventListener('change', e => {
+                    const file = e.target.files && e.target.files[0];
+                    if (file) fileHandler(file);
+                    e.target.value = '';
+                });
+
+                ['dragenter', 'dragover'].forEach(evt => {
+                    dz.addEventListener(evt, e => {
+                        e.preventDefault();
+                        dz.classList.add('border-sage-500', 'bg-sage-50');
+                    });
+                });
+                ['dragleave', 'drop'].forEach(evt => {
+                    dz.addEventListener(evt, e => {
+                        e.preventDefault();
+                        dz.classList.remove('border-sage-500', 'bg-sage-50');
+                    });
+                });
+                dz.addEventListener('drop', e => {
+                    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+                    if (file) fileHandler(file);
+                });
+            }
+
+            function bindEvents() {
+                // 헤더 CSV 버튼
+                const openCsvBtn = document.getElementById('open-csv-modal-btn');
+                if (openCsvBtn) {
+                    openCsvBtn.addEventListener('click', () => {
+                        openCSVModal(state.currentTab === 'inventory' ? 'inventory' : 'meals');
+                    });
+                }
+
+                // 메인 탭 전환
+                document.querySelectorAll('.tab-btn').forEach(btn => {
+                    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+                });
+
+                // 식단표 카드 이벤트 위임 (먹었어요 / 되돌리기)
+                const weeklyContainer = document.getElementById('weekly-cards-container');
+                if (weeklyContainer) {
+                    weeklyContainer.addEventListener('click', e => {
+                        const btn = e.target.closest('button[data-action]');
+                        if (!btn) return;
+                        const action = btn.dataset.action;
+                        const dateStr = btn.dataset.date;
+                        const mealIdx = parseInt(btn.dataset.mealIdx, 10);
+                        if (!dateStr || isNaN(mealIdx)) return;
+
+                        if (action === 'feed-meal') markMealAsFed(dateStr, mealIdx);
+                        if (action === 'undo-meal') undoMealFed(dateStr, mealIdx);
+                    });
+                }
+
+                // 재고 검색 & 새 재고 등록
+                const searchInput = document.getElementById('inv-search');
+                if (searchInput) searchInput.addEventListener('input', renderInventory);
+
+                const openAddBtn = document.getElementById('open-add-stock-btn');
+                if (openAddBtn) openAddBtn.addEventListener('click', () => openAddStockModal(''));
+
+                // 재고 필터 버튼
+                const filterGroup = document.getElementById('inv-filter-group');
+                if (filterGroup) {
+                    filterGroup.addEventListener('click', e => {
+                        const btn = e.target.closest('button[data-filter]');
+                        if (!btn) return;
+                        state.invFilter = btn.dataset.filter || 'all';
+                        renderInventory();
+                    });
+                }
+
+                // 재고 카드 이벤트 위임 (+추가 / 수량 조절 / 배치 삭제)
+                const invContainer = document.getElementById('inventory-list-container');
+                if (invContainer) {
+                    invContainer.addEventListener('click', e => {
+                        const btn = e.target.closest('button[data-action]');
+                        if (!btn) return;
+                        const action = btn.dataset.action;
+                        const ing = btn.dataset.ing;
+                        const batchId = btn.dataset.batchId;
+
+                        if (action === 'open-add-stock') {
+                            openAddStockModal(ing || '');
+                        } else if (action === 'adjust-qty' && ing && batchId) {
+                            const delta = parseInt(btn.dataset.delta, 10);
+                            if (!isNaN(delta)) adjustBatchQty(ing, batchId, delta);
+                        } else if (action === 'delete-batch' && ing && batchId) {
+                            deleteBatch(ing, batchId);
+                        }
+                    });
+                }
+
+                // 새 재고 등록 모달
+                const addStockForm = document.getElementById('add-stock-form');
+                if (addStockForm) addStockForm.addEventListener('submit', handleAddStockSubmit);
+
+                const closeAddX = document.getElementById('close-add-stock-x');
+                if (closeAddX) closeAddX.addEventListener('click', closeAddStockModal);
+
+                const cancelAddBtn = document.getElementById('cancel-add-stock-btn');
+                if (cancelAddBtn) cancelAddBtn.addEventListener('click', closeAddStockModal);
+
+                // CSV 모달
+                const closeCsvX = document.getElementById('close-csv-modal-x');
+                if (closeCsvX) closeCsvX.addEventListener('click', closeCSVModal);
+
+                document.querySelectorAll('[data-csv-tab]').forEach(btn => {
+                    btn.addEventListener('click', () => switchCSVModalTab(btn.dataset.csvTab));
+                });
+
+                bindDropzone('csv-dropzone', 'csv-file-input', handleMealsCSVFile);
+                bindDropzone('inv-csv-dropzone', 'inv-csv-file-input', handleInvCSVFile);
+
+                const clearMealsPreview = document.getElementById('clear-meals-preview-btn');
+                if (clearMealsPreview) clearMealsPreview.addEventListener('click', clearPendingMealsCSV);
+
+                const applyMealsBtn = document.getElementById('apply-meals-csv-btn');
+                if (applyMealsBtn) applyMealsBtn.addEventListener('click', applyPendingMealsCSV);
+
+                const dlSampleMealsBtn = document.getElementById('download-sample-meals-btn');
+                if (dlSampleMealsBtn) dlSampleMealsBtn.addEventListener('click', downloadSampleMealsCSV);
+
+                const expMealsBtn = document.getElementById('export-meals-btn');
+                if (expMealsBtn) expMealsBtn.addEventListener('click', exportMealsCSV);
+
+                const clearInvPreview = document.getElementById('clear-inv-preview-btn');
+                if (clearInvPreview) clearInvPreview.addEventListener('click', clearPendingInvCSV);
+
+                const applyInvBtn = document.getElementById('apply-inv-csv-btn');
+                if (applyInvBtn) applyInvBtn.addEventListener('click', applyPendingInvCSV);
+
+                const dlSampleInvBtn = document.getElementById('download-sample-inv-btn');
+                if (dlSampleInvBtn) dlSampleInvBtn.addEventListener('click', downloadSampleInventoryCSV);
+
+                const expInvBtn = document.getElementById('export-inv-btn');
+                if (expInvBtn) expInvBtn.addEventListener('click', exportInventoryCSV);
+            }
+
+            document.addEventListener('DOMContentLoaded', () => {
+                loadData();
+                bindEvents();
+                switchTab('weekly');
+                renderAll();
+            });
+        })();
+    </script>
+</body>
+</html>
